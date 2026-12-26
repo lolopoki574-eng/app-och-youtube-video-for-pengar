@@ -1,2 +1,0 @@
-# De färdiga filmerna är för stora för vanlig git och sparas med Git LFS.
-pip-video/klart/*.mp4 filter=lfs diff=lfs merge=lfs -text

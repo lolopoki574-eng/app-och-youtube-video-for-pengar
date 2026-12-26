@@ -1,7 +1,7 @@
 #!/bin/bash
 # Installs what is left out of git: programs, Python packages, voices, fonts and sound clips. Run once after cloning (Linux, Python 3.13).
 # "bash setup.sh check" also fetches the speech and sound recognisers used by asr*.py and tag.py (about 1.2 GB).
-set -euo pipefail; cd "$(dirname "$0")"; mkdir -p dl/font dl/esc/repo/audio
+set -euo pipefail; export PATH="$HOME/.local/bin:$PATH"; cd "$(dirname "$0")"; mkdir -p dl/font dl/esc/repo/audio
 need(){ for p in ffmpeg fluidsynth rubberband uv; do command -v $p >/dev/null || return 0; done; [ ! -e /usr/share/sounds/sf2/FluidR3_GM.sf2 ] || ! ldconfig -p | grep -q libEGL.so.1; }
 if need; then S=; [ "$(id -u)" = 0 ] || S=sudo; $S apt-get update -qq; $S apt-get install -y -qq --no-install-recommends ffmpeg fluidsynth fluid-soundfont-gm rubberband-cli libegl1 libegl-mesa0 libgl1-mesa-dri libgles2; fi
 command -v uv >/dev/null || { echo "Installera uv först: https://docs.astral.sh/uv/"; exit 1; }

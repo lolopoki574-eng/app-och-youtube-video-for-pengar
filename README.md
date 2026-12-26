@@ -15,7 +15,15 @@ Barnfilmer om kycklingen Pip, färdiga att lägga upp på YouTube, och säljappe
 
 ## Hämta filmerna
 
-Öppna filmen i `pip-video/klart` här på GitHub och tryck på nedladdningsknappen. De färdiga filmerna ligger i Git LFS. Har du klonat förrådet med git hämtar du dem med `git lfs pull`.
+Tryck på en länk, så laddas filmen ner.
+
+| Film | Svenska | Engelska |
+| --- | --- | --- |
+| Långfilmen, 3 minuter | [vem-ar-i-agget-sv-mindre.mp4](pip-video/klart/vem-ar-i-agget-sv-mindre.mp4?raw=true) | [whos-in-the-egg-en-mindre.mp4](pip-video/klart/whos-in-the-egg-en-mindre.mp4?raw=true) |
+| Short med elefanten, 28 sekunder | [short-elefant-sv.mp4](pip-video/klart/short-elefant-sv.mp4?raw=true) | [short-elefant-en.mp4](pip-video/klart/short-elefant-en.mp4?raw=true) |
+| Short med lejonet, 16 sekunder | [short-lejon-sv.mp4](pip-video/klart/short-lejon-sv.mp4?raw=true) | [short-lejon-en.mp4](pip-video/klart/short-lejon-en.mp4?raw=true) |
+
+Långfilmerna är hårdare komprimerade här, eftersom GitHub inte tar emot filer över 100 MB. Originalen är på 270 MB, och `bygg.sh` skapar dem igen.
 
 ## Bygga om filmen
 

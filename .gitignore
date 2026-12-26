@@ -21,6 +21,10 @@ barnvideo/*.wav
 barnvideo/*.png
 barnvideo/*.log
 
+# Långfilmernas original är på 270 MB styck, och GitHub tar inte emot filer över 100 MB. bygg.sh skapar dem igen.
+pip-video/klart/vem-ar-i-agget-sv.mp4
+pip-video/klart/whos-in-the-egg-en.mp4
+
 # Hemligheter ska aldrig sparas här, förrådet är publikt
 .env
 .env.*
