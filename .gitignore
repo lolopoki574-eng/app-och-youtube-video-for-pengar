@@ -1,0 +1,28 @@
+# Installerade paket och nedladdade modeller. pip-video/setup.sh hämtar dem igen.
+.venv/
+pip-video/dl/
+__pycache__/
+
+# Mellanfiler som skripten bygger
+pip-video/_tmp/
+pip-video/mesh/
+pip-video/mus/
+pip-video/out/
+pip-video/plates/
+pip-video/pub/
+pip-video/raw/
+pip-video/raw_*/
+pip-video/seg/
+pip-video/sfx/
+pip-video/sprites.png
+pip-video/vo/raw/
+pip-video/vt/
+barnvideo/*.wav
+barnvideo/*.png
+barnvideo/*.log
+
+# Hemligheter ska aldrig sparas här, förrådet är publikt
+.env
+.env.*
+*.pem
+*.key

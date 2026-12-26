@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kundfinnaren</title>
+<meta name="claude:search" content="Ett arbetsverktyg på svenska för försäljning och kundjakt. Man beskriver sin idealkund, får färdiga söklänkar, för in leads i en tabell med matchpoäng och status, följer tratten från ny till vunnen och skriver utkast till första kontakt. Liknar ett enkelt CRM eller en lead-lista för frilansare och småföretagare.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Layout: smal vänsterkolumn med de fyra stegen, arbetsyta till höger. Tabell i stället för kort. */
+:root{
+  --paper:#f3f4f6;
+  --surface:#ffffff;
+  --ink:#0d1b2e;
+  --muted:#5a6678;
+  --line:#dadfe6;
+  --accent:#1f43d8;
+  --accent-ink:#ffffff;
+  --good:#17803d;
+  --warn:#a15c00;
+  --bad:#b4281f;
+  --f-display:"Familjen Grotesk","Helvetica Neue",Arial,sans-serif;
+  --f-body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0b121c;--surface:#121b27;--ink:#e9eef5;--muted:#93a1b4;--line:#243142;
+    --accent:#6c8bff;--accent-ink:#0b121c;--good:#4cc27a;--warn:#e0a046;--bad:#ff7d72;color-scheme:dark}
+}
+:root[data-theme="dark"]{
+  --paper:#0b121c;--surface:#121b27;--ink:#e9eef5;--muted:#93a1b4;--line:#243142;
+  --accent:#6c8bff;--accent-ink:#0b121c;--good:#4cc27a;--warn:#e0a046;--bad:#ff7d72;color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.55 var(--f-body)}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.app{max-width:1120px;margin:0 auto;padding:24px 16px 64px;display:grid;gap:24px;grid-template-columns:200px minmax(0,1fr)}
+@media(max-width:860px){.app{grid-template-columns:1fr;gap:16px;padding-top:16px}}
+
+.rail{position:sticky;top:24px;align-self:start}
+@media(max-width:860px){.rail{position:static}}
+.brand{font-family:var(--f-display);font-weight:700;font-size:1.5rem;letter-spacing:-.02em;line-height:1}
+.brand small{display:block;font:400 .78rem var(--f-body);color:var(--muted);letter-spacing:0;margin-top:6px}
+.steps{list-style:none;margin:24px 0 0;padding:0;display:flex;flex-direction:column;border-top:1px solid var(--line)}
+@media(max-width:860px){.steps{flex-direction:row;margin-top:14px;overflow-x:auto;border-top:0;border-bottom:1px solid var(--line)}}
+.steps button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:10px;align-items:baseline;width:100%;padding:11px 10px;border-bottom:1px solid var(--line);color:var(--muted);font-weight:500}
+@media(max-width:860px){.steps button{border-bottom:0;white-space:nowrap;width:auto;padding:10px 14px}}
+.steps button:hover{color:var(--ink)}
+.steps button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.steps .n{font:500 .75rem var(--f-mono);color:var(--muted)}
+.steps button[aria-current="true"]{color:var(--ink);box-shadow:inset 3px 0 0 var(--accent)}
+@media(max-width:860px){.steps button[aria-current="true"]{box-shadow:inset 0 -3px 0 var(--accent)}}
+.steps button[aria-current="true"] .n{color:var(--accent)}
+
+.pane{min-width:0}
+.pane[hidden]{display:none}
+.pane>header{margin-bottom:18px}
+.pane h2{font-size:1.75rem;line-height:1.15}
+.pane>header p{margin:6px 0 0;color:var(--muted);max-width:60ch}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px}
+.panel+.panel{margin-top:16px}
+.panel h3{font-size:1.05rem;margin-bottom:10px}
+
+.fields{display:grid;gap:16px;grid-template-columns:1fr 1fr}
+@media(max-width:620px){.fields{grid-template-columns:1fr}}
+.fields .full{grid-column:1/-1}
+.f label{display:block;font-size:.8rem;font-weight:500;margin-bottom:5px}
+.f input,.f select,.f textarea{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:9px 10px}
+.f input::placeholder{color:var(--muted);opacity:.7}
+.f input:focus,.f select:focus{border-color:var(--accent);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
+.hint{font-size:.8rem;color:var(--muted);margin-top:4px}
+
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:4px;padding:9px 16px;font-weight:600;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+.btn.ghost:hover{border-color:var(--ink);filter:none}
+.btn.small{padding:6px 12px;font-size:.85rem}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+.banner{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px dashed var(--line);border-radius:6px;padding:10px 14px;margin-bottom:16px;font-size:.88rem;color:var(--muted)}
+
+.search{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.search:first-of-type{border-top:0}
+.search b{font-weight:600}
+.search code{grid-column:1;font:400 .8rem var(--f-mono);color:var(--muted);overflow-wrap:anywhere}
+.search a{grid-row:1/3;grid-column:2;text-decoration:none}
+.group{font:500 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:14px 0 6px}
+
+.funnel{margin-bottom:16px}
+.funnel .strip{display:flex;height:8px;border-radius:2px;overflow:hidden;background:var(--line);margin-top:12px}
+.funnel .strip i{display:block;height:100%}
+.counts{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+@media(max-width:620px){.counts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.counts div{border-left:2px solid var(--line);padding-left:10px}
+.counts strong{display:block;font:600 1.6rem/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.counts span{font-size:.78rem;color:var(--muted)}
+
+.tablewrap{padding:0;overflow:hidden}
+.thead,.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.6fr) 90px 100px 128px 32px;gap:12px;align-items:center;padding:11px 16px}
+.thead{font:500 .72rem var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-bottom:1px solid var(--line)}
+.row{border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .co{font-weight:600;min-width:0;overflow-wrap:anywhere}
+.row .co small{display:block;font-weight:400;color:var(--muted);font-size:.82rem}
+.row .ct{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.row .src{font-size:.85rem;color:var(--muted)}
+.pips{display:inline-flex;gap:3px;vertical-align:middle}
+.pips i{width:10px;height:10px;border-radius:2px;background:var(--line)}
+.pips.hot i.on{background:var(--good)}
+.pips.warm i.on{background:var(--warn)}
+.pips.cold i.on{background:var(--muted)}
+.fit{font-size:.78rem;margin-left:6px;color:var(--muted)}
+.row select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:5px 6px;font-size:.85rem}
+.x{all:unset;cursor:pointer;color:var(--muted);text-align:center;border-radius:4px;line-height:1;padding:6px}
+.x:hover{color:var(--bad)}
+.x:focus-visible{outline:2px solid var(--accent)}
+.tag{font:500 .68rem var(--f-mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border:1px solid var(--line);border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:middle}
+@media(max-width:760px){
+  .thead{display:none}
+  .row{grid-template-columns:minmax(0,1fr) 128px;grid-template-areas:"co co" "ct ct" "fit st" ;row-gap:6px}
+  .row .co{grid-area:co}.row .ct{grid-area:ct}.row .src{display:none}
+  .row .fitc{grid-area:fit}.row .stc{grid-area:st}.row .x{position:absolute;right:12px;margin-top:-4px}
+  .row{position:relative}
+}
+.empty{padding:28px 16px;color:var(--muted);text-align:center}
+
+.checks{display:grid;gap:8px;grid-column:1/-1}
+.checks label{display:flex;gap:10px;align-items:center;font-size:.92rem}
+.checks input{width:16px;height:16px;accent-color:var(--accent)}
+
+pre.out{white-space:pre-wrap;font:400 .92rem/1.6 var(--f-body);background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:16px;margin:14px 0}
+.legal{font-size:.82rem;color:var(--muted);max-width:68ch;margin-top:14px}
+ul.plain{margin:0;padding-left:18px;color:var(--muted)}
+ul.plain li{margin:4px 0}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+
+<aside class="rail">
+  <div class="brand">Kundfinnaren<small>Från idealkund till första samtal</small></div>
+  <ol class="steps" id="steps">
+    <li><button data-t="icp" aria-current="true"><span class="n">01</span>Min kund</button></li>
+    <li><button data-t="find"><span class="n">02</span>Hitta</button></li>
+    <li><button data-t="leads"><span class="n">03</span>Leads</button></li>
+    <li><button data-t="msg"><span class="n">04</span>Meddelande</button></li>
+  </ol>
+</aside>
+
+<main>
+
+<section class="pane" id="p-icp">
+  <header><h2>Min kund</h2><p>Allt i appen utgår från de här fälten. Ju vassare du beskriver kunden, desto bättre blir sökningarna och meddelandet.</p></header>
+  <div class="banner" id="exBanner"><span>Fälten och leadlistan innehåller exempel så att du ser hur det fungerar.</span><button class="btn ghost small" id="clearEx">Rensa exempel</button></div>
+  <div class="panel">
+    <div class="fields">
+      <div class="f full"><label for="offer">Vad säljer du?</label><input id="offer" placeholder="t.ex. hemsidor för små hantverksfirmor"></div>
+      <div class="f full"><label for="problem">Vilket problem löser du?</label><input id="problem" placeholder="t.ex. missa förfrågningar för att de inte syns på nätet"><div class="hint">Skriv det så att det passar efter "slippa" eller "undvika".</div></div>
+      <div class="f"><label for="who">Vem är kunden?</label><input id="who" placeholder="roll eller bransch, t.ex. VVS-firma"></div>
+      <div class="f"><label for="where">Var finns de?</label><input id="where" placeholder="stad eller region"></div>
+      <div class="f"><label for="name">Ditt namn</label><input id="name" placeholder="Förnamn"></div>
+      <div class="f"><label for="biz">Ditt företag</label><input id="biz" placeholder="Företagsnamn"></div>
+    </div>
+  </div>
+</section>
+
+<section class="pane" id="p-find" hidden>
+  <header><h2>Hitta</h2><p>Sökningarna byggs av det du skrev under Min kund. Varje länk öppnas på respektive sajt.</p></header>
+  <div class="panel" id="findList"></div>
+  <div class="panel">
+    <h3>Fyra ställen som ofta lönar sig</h3>
+    <ul class="plain">
+      <li>Facebook-grupper och forum där någon skriver att de söker eller behöver din tjänst.</li>
+      <li>Konkurrenters recensioner. Missnöjda kunder är redo att byta.</li>
+      <li>Företag med gammal eller saknad webbplats eller profil.</li>
+      <li>Dina nöjda kunder. Fråga vem de känner som har samma problem.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="pane" id="p-leads" hidden>
+  <header><h2>Leads</h2><p>Sorterade efter matchning. Hetast överst.</p></header>
+  <div class="panel funnel">
+    <div class="counts" id="counts"></div>
+    <div class="strip" id="strip" role="img" aria-label="Fördelning av leads per status"></div>
+  </div>
+  <div class="panel">
+    <h3>Nytt lead</h3>
+    <div class="fields">
+      <div class="f"><label for="lName">Företag eller kontakt</label><input id="lName"></div>
+      <div class="f"><label for="lContact">Mejl, telefon eller länk</label><input id="lContact"></div>
+      <div class="f"><label for="lSource">Källa</label>
+        <select id="lSource"><option>Google</option><option>LinkedIn</option><option>Allabolag</option><option>Facebook</option><option>Tips</option><option>Annat</option></select></div>
+      <div class="f"><label for="lNote">Anteckning</label><input id="lNote"></div>
+      <div class="checks" id="lChecks">
+        <label><input type="checkbox" id="c-need" value="need">Har ett tydligt behov av det jag säljer</label>
+        <label><input type="checkbox" id="c-budget" value="budget">Verkar ha råd</label>
+        <label><input type="checkbox" id="c-dm" value="dm">Jag når den som bestämmer</label>
+        <label><input type="checkbox" id="c-time" value="time">Behovet är aktuellt nu</label>
+      </div>
+    </div>
+    <div class="bar" style="margin-top:16px"><button class="btn" id="addLead">Spara lead</button></div>
+  </div>
+  <div class="panel tablewrap" style="margin-top:16px">
+    <div class="thead"><span>Företag</span><span>Kontakt</span><span>Källa</span><span>Match</span><span>Status</span><span></span></div>
+    <div id="leadList"></div>
+  </div>
+  <div class="bar" style="margin-top:12px"><button class="btn ghost small" id="copyCsv">Kopiera som CSV</button><span class="hint" style="margin:0">Leads sparas i den här webbläsaren. Kopiera listan som säkerhetskopia.</span></div>
+</section>
+
+<section class="pane" id="p-msg" hidden>
+  <header><h2>Meddelande</h2><p>Ett utkast att bygga vidare på. Lägg alltid till en mening som visar att du tittat på just den här mottagaren.</p></header>
+  <div class="panel">
+    <div class="fields">
+      <div class="f"><label for="mLead">Mottagare</label><select id="mLead"><option value="">Ingen vald</option></select></div>
+      <div class="f"><label for="mTone">Ton</label><select id="mTone"><option value="vanlig">Rak och personlig</option><option value="formell">Formell</option></select></div>
+    </div>
+    <div class="bar" style="margin-top:16px"><button class="btn" id="mkMsg">Skapa utkast</button><button class="btn ghost" id="copyMsg">Kopiera</button></div>
+    <pre class="out" id="msgOut">Tryck på Skapa utkast.</pre>
+    <p class="legal">Mejl till privatpersoner kräver samtycke enligt marknadsföringslagen. Till företag ska du alltid ge ett enkelt sätt att tacka nej. Enligt GDPR sparar du bara de uppgifter du behöver och raderar dem om någon ber om det.</p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+const STATUSES=["Ny","Kontaktad","Svarat","Möte","Vunnen","Förlorad"];
+const STATUS_COLOR={"Ny":"#8a97a8","Kontaktad":"#5b7bd6","Svarat":"#2f5be0","Möte":"#a15c00","Vunnen":"#17803d","Förlorad":"#b4281f"};
+const KEY="kundfinnaren-v2";
+const ICP=["offer","problem","who","where","name","biz"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+const EXAMPLE={
+  example:true,
+  icp:{offer:"hemsidor för små hantverksfirmor",problem:"missa förfrågningar för att de inte syns på nätet",who:"VVS-firma",where:"Göteborg",name:"Alex",biz:"Studio Nord"},
+  leads:[
+    {id:"e1",name:"Hisingens Rör AB",contact:"info@exempel.se",source:"Google",note:"Sajten saknar kontaktformulär",checks:["need","budget","time"],status:"Kontaktad",example:true},
+    {id:"e2",name:"Majorna VVS",contact:"031-000 00 00",source:"Allabolag",note:"Ägaren söker hjälp i en Facebook-grupp",checks:["need","dm","time","budget"],status:"Ny",example:true},
+    {id:"e3",name:"Kungsbacka Värme",contact:"kontakt@exempel.se",source:"Tips",note:"",checks:["budget"],status:"Möte",example:true}
+  ]
+};
+let state=JSON.parse(JSON.stringify(EXAMPLE));
+
+function load(){
+  let d=null;
+  try{d=window.claude?.hot?.data}catch(e){}
+  if(!d||!d.icp){try{d=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}}
+  if(d&&d.icp&&Array.isArray(d.leads))state=d;
+  ICP.forEach(k=>{$(k).value=state.icp[k]||""});
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+  try{window.claude?.hot?.snapshot(()=>state)}catch(e){}
+}
+
+/* Navigation */
+function show(t){
+  document.querySelectorAll("#steps button").forEach(b=>b.setAttribute("aria-current",b.dataset.t===t?"true":"false"));
+  ["icp","find","leads","msg"].forEach(x=>{$("p-"+x).hidden=x!==t});
+  if(t==="msg")fillLeadSelect();
+}
+document.querySelectorAll("#steps button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.t)));
+
+/* Min kund */
+ICP.forEach(k=>$(k).addEventListener("input",()=>{state.icp[k]=$(k).value;save();renderFind()}));
+$("clearEx").addEventListener("click",()=>{
+  state.icp={};ICP.forEach(k=>$(k).value="");
+  state.leads=state.leads.filter(l=>!l.example);state.example=false;
+  save();renderAll();$("offer").focus();
+});
+
+/* Hitta */
+function renderFind(){
+  const {who,where,offer}=state.icp;
+  const el=$("findList");
+  if(!who||!who.trim()){el.innerHTML='<p class="empty" style="padding:8px 0">Fyll i vem kunden är under Min kund, så skapas sökningarna här.</p>';return}
+  const w=who.trim(),p=(where||"").trim(),o=(offer||"").trim()||w,q=encodeURIComponent,loc=p?" "+p:"";
+  const groups=[
+    ["Google",[
+      ["Företag i din målgrupp",`${w}${loc}`,"https://www.google.com/search?q="+q(`${w}${loc}`)],
+      ["Personer som letar just nu",`("söker" OR "behöver" OR "rekommenderar") ${o}${loc}`,"https://www.google.com/search?q="+q(`("söker" OR "behöver" OR "rekommenderar") ${o}${loc}`)]
+    ]],
+    ["Företagsregister",[
+      ["Allabolag",w+(p?" i "+p:""),"https://www.allabolag.se/what/"+q(w)+(p?"/"+q(p):"")],
+      ["Hitta.se",`${w}${loc}`,"https://www.hitta.se/s%C3%B6k?vad="+q(w)+"&var="+q(p)]
+    ]],
+    ["Nätverk och forum",[
+      ["LinkedIn, företag",`${w}${loc}`,"https://www.linkedin.com/search/results/companies/?keywords="+q(`${w}${loc}`)],
+      ["LinkedIn, personer",`${w}${loc}`,"https://www.linkedin.com/search/results/people/?keywords="+q(`${w}${loc}`)],
+      ["Facebook, grupper",`${w}${loc}`,"https://www.facebook.com/search/groups/?q="+q(`${w}${loc}`)],
+      ["Reddit",o,"https://www.reddit.com/search/?q="+q(o)]
+    ]]
+  ];
+  el.innerHTML=groups.map(([g,items])=>`<div class="group">${esc(g)}</div>`+items.map(i=>
+    `<div class="search"><b>${esc(i[0])}</b><code>${esc(i[1])}</code><a class="btn ghost small" href="${esc(i[2])}" target="_blank" rel="noopener">Öppna</a></div>`).join("")).join("");
+}
+
+/* Leads */
+const score=l=>l.checks.length;
+const tier=s=>s>=3?["Hög","hot"]:s===2?["Medel","warm"]:["Låg","cold"];
+function renderLeads(){
+  const L=state.leads;
+  $("counts").innerHTML=STATUSES.map(s=>`<div><strong>${L.filter(l=>l.status===s).length}</strong><span>${s}</span></div>`).join("");
+  $("strip").innerHTML=L.length?STATUSES.map(s=>{const n=L.filter(l=>l.status===s).length;return n?`<i style="width:${n/L.length*100}%;background:${STATUS_COLOR[s]}" title="${s}: ${n}"></i>`:""}).join(""):"";
+  const sorted=[...L].sort((a,b)=>score(b)-score(a));
+  $("leadList").innerHTML=sorted.length?sorted.map(l=>{
+    const s=score(l),[lab,cls]=tier(s);
+    return `<div class="row">
+      <div class="co">${esc(l.name)}${l.example?'<span class="tag">Exempel</span>':""}${l.note?`<small>${esc(l.note)}</small>`:""}</div>
+      <div class="ct">${esc(l.contact)||"–"}</div>
+      <div class="src">${esc(l.source)}</div>
+      <div class="fitc"><span class="pips ${cls}" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=s?"on":""}"></i>`).join("")}</span><span class="fit">${lab} ${s}/4</span></div>
+      <div class="stc"><select class="st" data-id="${esc(l.id)}" aria-label="Status för ${esc(l.name)}">${STATUSES.map(x=>`<option${x===l.status?" selected":""}>${x}</option>`).join("")}</select></div>
+      <button class="x" data-del="${esc(l.id)}" aria-label="Ta bort ${esc(l.name)}">✕</button></div>`}).join(""):'<div class="empty">Inga leads än. Lägg till det första ovan.</div>';
+  document.querySelectorAll(".st").forEach(s=>s.addEventListener("change",()=>{state.leads.find(x=>x.id===s.dataset.id).status=s.value;save();renderLeads()}));
+  document.querySelectorAll("[data-del]").forEach(b=>b.addEventListener("click",()=>{state.leads=state.leads.filter(x=>x.id!==b.dataset.del);save();renderLeads()}));
+}
+$("addLead").addEventListener("click",()=>{
+  const name=$("lName").value.trim();
+  if(!name){$("lName").focus();return}
+  const checks=[...document.querySelectorAll("#lChecks input:checked")].map(c=>c.value);
+  state.leads.push({id:String(Date.now()),name,contact:$("lContact").value.trim(),source:$("lSource").value,note:$("lNote").value.trim(),checks,status:"Ny"});
+  ["lName","lContact","lNote"].forEach(i=>$(i).value="");
+  document.querySelectorAll("#lChecks input").forEach(c=>c.checked=false);
+  save();renderLeads();
+});
+$("copyCsv").addEventListener("click",async()=>{
+  const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const rows=[["Namn","Kontakt","Källa","Poäng","Status","Anteckning"],...state.leads.map(l=>[l.name,l.contact,l.source,score(l),l.status,l.note])];
+  const b=$("copyCsv");
+  try{await navigator.clipboard.writeText(rows.map(r=>r.map(q).join(",")).join("\n"));b.textContent="Kopierat"}catch(e){b.textContent="Kopieringen misslyckades"}
+  setTimeout(()=>b.textContent="Kopiera som CSV",1800);
+});
+
+/* Meddelande */
+function fillLeadSelect(){
+  const cur=$("mLead").value;
+  $("mLead").innerHTML='<option value="">Ingen vald</option>'+state.leads.map(l=>`<option value="${esc(l.id)}">${esc(l.name)}</option>`).join("");
+  $("mLead").value=cur;
+}
+$("mkMsg").addEventListener("click",()=>{
+  const {offer,problem,name,biz,who}=state.icp;
+  const lead=state.leads.find(l=>l.id===$("mLead").value);
+  const to=lead?lead.name:"[mottagarens namn]";
+  const me=[name,biz].filter(Boolean).join(", ")||"[ditt namn]";
+  const hook=`[En mening om ${lead?lead.name:"mottagaren"}: något du sett på deras sajt, i en recension eller i en grupp.]`;
+  const what=offer||"[det du erbjuder]";
+  const formal=$("mTone").value==="formell";
+  $("msgOut").textContent=formal
+?`Hej ${to},
+
+mitt namn är ${me}. ${hook}
+
+Jag hjälper ${who||"verksamheter som er"} med ${what}${problem?`, så att ni slipper ${problem}`:""}.
+
+Har ni tid för ett kort samtal på 15 minuter nästa vecka? Om inte är det helt i sin ordning, så hör jag inte av mig igen.
+
+Med vänlig hälsning
+${me}`
+:`Hej ${to}!
+
+${hook}
+
+Jag heter ${name||"[ditt namn]"}${biz?` och jobbar på ${biz}`:""}. Jag hjälper ${who||"företag som ert"} med ${what}${problem?`, bland annat så att de slipper ${problem}`:""}.
+
+Har du 15 minuter nästa vecka? Då berättar jag hur. Säg annars bara till, så hör jag inte av mig igen.
+
+Hälsningar
+${name||"[ditt namn]"}`;
+});
+$("copyMsg").addEventListener("click",async()=>{
+  const b=$("copyMsg");
+  try{await navigator.clipboard.writeText($("msgOut").textContent);b.textContent="Kopierat"}catch(e){b.textContent="Kopieringen misslyckades"}
+  setTimeout(()=>b.textContent="Kopiera",1800);
+});
+
+function renderAll(){$("exBanner").hidden=!(state.example||state.leads.some(l=>l.example));renderFind();renderLeads()}
+function start(){load();renderAll()}
+if(window.claude?.hot?.ready)window.claude.hot.ready(()=>start());else start();
+</script>
+</body>
+</html>

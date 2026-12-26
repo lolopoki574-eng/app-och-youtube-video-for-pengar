@@ -1,0 +1,58 @@
+=== KANALNAMN ===
+Kycklingen Pip
+
+=== OM KANALEN ===
+Knack, knack! Vem är i ägget? 🐣 Här får du följa den nyfikna kycklingen Pip, som hittar färgglada ägg med djur i. Vi gissar, räknar, härmar djurläten och dansar tillsammans. Snälla tecknade filmer på svenska för små barn.
+
+=== TITEL ===
+Vem är i ägget? 🥚 Överraskningsägg med Pip | Färger och djurläten för barn på svenska
+
+=== BESKRIVNING ===
+Knack, knack, knack! Vem är i ägget? 🥚 Kycklingen Pip hittar sju färgglada överraskningsägg, och i varje ägg gömmer sig ett djur. Hinner ditt barn gissa vilket innan ägget spricker? Det allra minsta ägget har den största överraskningen!
+
+I filmen övar vi på:
+🎨 Färger: rött, blått, grönt, orange, lila, rosa och gult
+🐷 Djur och djurläten: gris, ko, groda, lejon, får, katt och elefant
+🔢 Att räkna till sju
+💃 Att dansa tillsammans
+
+Tips till dig som tittar med ditt barn: pausa när ägget knackar och fråga "Vem tror du är där?"
+
+0:00 Pip hittar sju ägg
+0:14 Rött ägg
+0:30 Blått ägg
+0:46 Grönt ägg
+1:02 Orange ägg
+1:18 Lila ägg
+1:34 Rosa ägg
+1:50 Det minsta ägget
+2:18 Vi räknar till sju
+2:30 Nu dansar vi!
+2:46 Hej då!
+
+Berättarröst: datorrösten Alma, https://huggingface.co/yeagersthlm/piper-voice-sv-alma (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Tonhöjden är ändrad.
+
+#barnfilm #djurläten #överraskningsägg
+
+=== TAGGAR ===
+vem är i ägget, överraskningsägg, överraskningsägg svenska, kycklingen pip, gissa djuret, barnfilm, barnfilm på svenska, tecknat för barn, tecknat på svenska, lär dig färger, färger för barn, djurläten, djurläten för barn, djur för barn, räkna till sju, lär dig räkna, småbarn, förskola, dans för barn, elefant, lejon
+
+=== SHORT 1 (elefanten): TITEL ===
+Vem är i det lilla ägget? 🥚😮 #shorts
+
+=== SHORT 1: BESKRIVNING ===
+Det pyttelilla ägget har en JÄTTESTOR överraskning! Titta på hela filmen med alla sju äggen på kanalen. 🐣
+
+Berättarröst: datorrösten Alma, https://huggingface.co/yeagersthlm/piper-voice-sv-alma (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Tonhöjden är ändrad.
+
+#shorts #barn #djurläten
+
+=== SHORT 2 (lejonet): TITEL ===
+Vem ryter i ägget? 🥚🙈 #shorts
+
+=== SHORT 2: BESKRIVNING ===
+Pip knackar på det orangea ägget ... och något RYTER! Titta på hela filmen med alla sju äggen på kanalen. 🐣
+
+Berättarröst: datorrösten Alma, https://huggingface.co/yeagersthlm/piper-voice-sv-alma (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Tonhöjden är ändrad.
+
+#shorts #barn #djurläten
