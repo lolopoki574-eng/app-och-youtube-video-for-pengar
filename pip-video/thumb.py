@@ -14,10 +14,20 @@ def scene_thumb(e,v=0):
     s.fx.sort(key=lambda f:-f[0][1])
     for f in s.fx: e.particle(*f)
     c0=e.ndc((0,0,1.60*k if st=='yellow' else 1.45)); return e.render(dict(z=1.02 if st!='yellow' else 1.06,c=(0,c0[1]),blur=1.0),t=1.,vig=.10,fgk=.0,extent=4.6)
-def icon(e):
-    s=Sc(); e.load_set('yellow'); e.begin(); pip=pose(x=0.,y=0.,yaw=.10,scale=1.6,roll=.05); pip['mouth']=.85; pip['eyescale']=1.12; pip['aL']=[2.2,.2,0]; pip['aR']=[1.5,.3,0]; pip['browup']=.6; pip['tuft']=[.10,0]
-    draw_char(e,'pip',arms=(pip['aL'],pip['aR']),feet=(pip['fL'],pip['fR']),**{a:pip[a] for a in('x','y','z','yaw','pitch','roll','scale','sq','head','eyes','look','mouth','brow','browup','tuft','eyescale')})
-    c=e.ndc((0.02,0,1.30)); return e.render(dict(z=2.02,c=tuple(c),blur=1.6),t=1.,vig=0.,fgk=0.)
+def sunburst(e,c,z,A='12aebb',B='2cc6d0',G='bff3f2',rays=14,rot=.11,cy=.12,n=3600):
+    """plain turquoise rays instead of the set, drawn in the camera's own crop so that they stay round"""
+    y,x=np.mgrid[1:-1:n*1j,-1:1:n*1j].astype('f4'); u=(x-c[0])*z; v=(y-c[1])*z-cy; r=np.hypot(u,v); k=np.clip(np.sin((np.arctan2(v,u)+rot)*rays)*r*n/(rays*4.4*z)+.5,0,1)[...,None]; g=np.exp(-(r/.62)**2)[...,None]*.80
+    im=(srgb(A)*(1-k)+srgb(B)*k)*(1-g)+srgb(G)*g; e.S=dict(e.S)
+    def tex(i): t=e.c.texture((i.shape[1],i.shape[0]),i.shape[2],np.ascontiguousarray(i[::-1]).astype('f2').tobytes(),dtype='f2',alignment=1); t.repeat_x=t.repeat_y=False; return t
+    t=tex(im); e.S.update(a0=t,a1=t,a2=t,fg=tex(np.zeros((4,4,4),'f4')))
+def icon(e,z=3.95,edge=.017):
+    """channel picture: Pip waves from a red shell. Few shapes, plain background and a white edge, so that it still reads as a 24 px circle"""
+    def shot(**k):
+        e.load_set('yellow'); c=tuple(e.ndc((-.03,0,1.285))); sunburst(e,c,z,**k); e.begin()
+        draw_char(e,'pip',z=.41,roll=.06,scale=1.12,mouth=1.1,eyescale=1.2,browup=1.,brow=(.12,.12),look=(0,.1),tuft=(.10,0),arms=((2.5,.35),(1.0,1.3))); draw_egg(e,'red',y=-.02,z=-.05,scale=1.76,half=2,tilt=(-.03,0),zc=.505)
+        im=e.render(dict(z=z,c=c,blur=0.),t=1.,vig=0.,fgk=0.,shadow=0.,exp=1.06).copy(); return im,cv2.resize(np.frombuffer(e.col.read(),'f2').reshape(e.sh,e.sw,4)[::-1][...,3].astype('f4').clip(0,1),(e.W,e.H),interpolation=cv2.INTER_AREA)
+    im,a=shot(); w,_=shot(A='ffffff',B='ffffff',G='ffffff'); n=e.W; r=int(round(edge*n)); m=cv2.GaussianBlur(cv2.dilate((a>.35).astype('f4'),cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(2*r+1,2*r+1))),(0,0),n/900)
+    d=int(.012*n); sh=.38*cv2.GaussianBlur(np.vstack([np.zeros((d,n),'f4'),m[:-d]]),(0,0),.018*n)[...,None]; a=a[...,None]; m=np.maximum(np.clip((m[...,None]-.5)*1.6+.5,0,1),a); w=w+(1-a)*(255-w[a[...,0]==0].mean(0)); return np.clip(w*m+(im*(1-sh)+np.array([6,70,84])*sh)*(1-m),0,255).astype('u1')
 def banner(e):
     """2560x1440; title and main figures lie inside YouTube's safe area (middle 1546x423), two more friends just outside it"""
     e.load_set('party'); e.begin()
@@ -31,14 +41,11 @@ def banner_finish(im,lang,dy):
     X=np.linspace(0,W_,200); base=992+16*np.sin(X/W_*2*PI*7); m=lambda off:np.vstack([np.stack([X,base+off],1),[[W_,H_+9],[0,H_+9]]])
     pp=paper(*PAP['party']); pp=cv2.resize(pp,(W_,H_)); fill(o,m(-14),(255,255,255)); q=np.zeros((H_,W_),np.uint8); fill(q,m(0),255); o=np.where(q[...,None]>127,pp,o).copy()
     X_=TX[lang]; cx=1290; word(o,X_['t1'],MULTI[:4],120 if lang=='sv' else 116,cx,625,1.5,0.,9.,wob=.45); word(o,X_['t2'],MULTI[4:]+MULTI[:3],150 if lang=='sv' else 128,cx,780,1.5,0.,9.,wob=.45); return o
-def disc_icon(base):
-    # Pip on sunburst paper: cut out by a soft circle so it reads at 48 px
-    return base
 if __name__=='__main__':
     v=int(sys.argv[1]); fin='--final' in sys.argv; Q=dict(SS=2.,shells=18) if fin else dict(SS=1.,shells=9)
     if v<2:
         e=Engine(1920,1080,**Q); base=scene_thumb(e,v).copy()
         for lang in('sv','en'):
             im=base.copy(); X=TX[lang]; word(im,X['t1'],MULTI[:4],178,585,128,1.5,0.,9.,wob=.55); word(im,X['t2'],MULTI[4:]+MULTI[:3],252 if lang=='sv' else 222,590,322,1.5,0.,9.,wob=.55); cv2.imwrite(f'pub/miniatyr-{lang}.jpg',im[...,::-1],[1,93])
-    elif v==2: e=Engine(1440,1080,**Q); im=icon(e).copy()[:,180:1260]; cv2.imwrite('pub/kanalbild.png',cv2.resize(im,(800,800),interpolation=cv2.INTER_AREA)[...,::-1])
+    elif v==2: e=Engine(1600,1600,**Q); cv2.imwrite('pub/kanalbild.png',cv2.resize(icon(e),(800,800),interpolation=cv2.INTER_AREA)[...,::-1])
     else: e=Engine(2560,1440,**(dict(SS=1.5,shells=16) if fin else dict(SS=1.,shells=9))); B=banner(e).copy(); np.save(ROOT+'/_tmp/banner_raw.npy',B); [cv2.imwrite(f'pub/kanalbanner-{l}.jpg',banner_finish(B,l,150)[...,::-1],[1,92]) for l in('sv','en')]
