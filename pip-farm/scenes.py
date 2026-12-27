@@ -24,7 +24,7 @@ def pip(S,fn,**k): return S.perf('pip',fn,hat=k.pop('hat',(0,0,0)),**k)
 def tocam(t,b,y): return y*(1-.80*sm(b+18.35,b+18.95,t))      # after the knocks: turn to the viewers
 def grip(a,side): B=a.B[a.ix['hand'+side]]; return (a.BW[a.ix['hand'+side]]@np.array([*(np.array(B['j'])*.35+np.array(B['e'])*.65),1.]))[:3]
 def knockw(S,b,p,h=.20,txt='KNOCK!',dx=.50,dz=.42,sgn=1):
-    if S.vert: p=(S.tx,p[1],1.66); dx=.10                       # above the head in the narrow picture
+    if S.vert: p=(S.tx,p[1],1.66); dx=.10*sgn                     # above the head in the narrow picture
     for i,k in enumerate(KN): S.word(txt,(p[0]+sgn*(i-1)*dx,p[1],p[2]+i*dz),h,b+k,b+k+1.9 if not S.vert else b+18.42,stag=.015,k0=i*2,cols=[COL[(i*2)%6]],bob=.4)
 def swing(S,t,ps,rest=(82,30,.62),hit=(96,14,1.05)): return lerp(rest,hit,pulse(t,ps,.20,.34))
 # ================================================================ opening
@@ -332,7 +332,7 @@ def fK(S,t):
         if u>0: ani(S,'cat',dl(f,.02*i),x=x,y=y,z=-1.7*(1-popin(u)),yaw=-.1*x,face=JOY); S.burst(F+44+i*.38,(x,y-.2,.1),7,'star',60+i,.7,1.2)
     [S.word('MEOW!',(x,1.9,1.95),.40,F+k-.04,F+k+1.2,stag=.03,maxw=2.0,cols=[COL[c]],arc=.25) for k,x,c in((46,-1.05,4),(47,1.05,1))]; return kw
 def fL(S,t):
-    k=F+48; eve(S,t); sk=.05*sm(k-.05,k+.05,t)*(1-sm(k+1.2,k+1.6,t)); g=1.06; kw=S.cam(V3(.15+sk*sin(t*47),-.2,1.10*g+sk*sin(t*59)),kf(t,(k-.3,2.3),(k+.15,1.62),(k+2,1.75)),fwd=2.7); ani(S,'lion',lay(lambda t: growl(.2),lambda t: dict(growl(1.),face=dict(open=1.15,smile=.6,browh=.3,browt=-.35,wide=1.12)),sm(k-.12,k+.05,t)*(1-sm(k+1.3,k+1.8,t))),x=.15,y=-.3); S.word('ROAR!',(.15,-1.05,.425),.275,k-.04,k+1.7,stag=.03,maxw=1.9,k0=1,arc=.25); windy(S,t,k,k+1.5,(-.1,-.9,1.25),75,50); party(S,lay(idle,blown,lambda t: sm(k-.06,k+.24,t)*(1-sm(k+1.35,k+1.85,t))),('cow','pig','sheep','cat'),dy=1.4); return kw
+    k=F+48; eve(S,t); sk=.05*sm(k-.05,k+.05,t)*(1-sm(k+1.2,k+1.6,t)); g=1.06; kw=S.cam(V3(.15+sk*sin(t*47),-.2,1.10*g+sk*sin(t*59)),kf(t,(k-.3,2.3),(k+.15,1.62),(k+2,1.75)),fwd=2.7); ani(S,'lion',lay(lambda t: growl(.2),lambda t: dict(growl(1.),face=dict(open=1.15,smile=.6,browh=.3,browt=-.35,wide=1.12)),sm(k-.12,k+.05,t)*(1-sm(k+1.3,k+1.8,t))),x=.15,y=-.3); S.word('ROAR!',(.15,-1.05,.485),.262,k-.04,k+1.7,stag=.03,maxw=1.9,k0=1,arc=.25); windy(S,t,k,k+1.5,(-.1,-.9,1.25),75,50); party(S,lay(idle,blown,lambda t: sm(k-.06,k+.24,t)*(1-sm(k+1.35,k+1.85,t))),('cow','pig','sheep','cat'),dy=1.4); return kw
 def fM(S,t):
     k=F+50; eve(S,t); g=1.42; kw=S.cam((0,.4,1.55),kf(t,(k-.3,3.5),(k+.15,2.7),(k+2,2.85)),fwd=2.4); a,p=ani(S,'elephant',SIG['elephant']([k+.1,k+.8]),x=.1,y=.3,face=dict(JOY)); S.word('TOOT!',(-1.37,-.45,2.02),.36,k-.04,k+1.7,stag=.03,maxw=1.5,k0=3,arc=.35); tip=(a.BW[a.ix['trunk5']]@np.array([*a.B[a.ix['trunk5']]['e'],1.]))[:3]; [S.pt(tip+V3((.2+1.5*u)*cos(1.2+.35*i),-.3*u,(.3+1.2*u)*sin(1.2+.35*i)),.11+.10*u,3 if i%2 else 11,srgb(COL[i%6]),(1-u)*1.2*sm(k,k+.2,t),.3*sin(t*6+i)) for i in range(6) for u in [((t-k)*.9+i/6)%1.]]; party(S,idle,('cow','lion','sheep','cat'),dy=1.6); return kw
 def kick(t):

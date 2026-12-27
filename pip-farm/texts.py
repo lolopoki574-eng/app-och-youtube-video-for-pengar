@@ -1,9 +1,10 @@
 """Everything that is pasted into YouTube, and the subtitles: texts.py -> leverans/old-macdonald-texter.txt, leverans/old-macdonald-undertexter.srt"""
-import overlay; from story import V,F,O; from song import Q
+import overlay; from story import V,F,O; from song import Q,END,BAR
 tc=lambda b:(lambda s:f'{s//60}:{s%60:02d}')(int(round((b*Q))))
 NAME=dict(cow='Cow',pig='Pig',sheep='Sheep',frog='Frog',cat='Cat',lion='Lion',elephant='Elephant'); SND=dict(cow='moo',pig='oink',sheep='baa',frog='ribbit',cat='meow',lion='roar',elephant='toot')
 an=lambda w:('an ' if w[0] in'aeio' else 'a ')+w
-CH='\n'.join(['0:00 Welcome to the farm']+[f'{tc(b)} {NAME[a]}' for a,b in V.items()]+[f'{tc(F)} Everybody sing!',f'{tc(O)} Bye bye!'])
+C_=[(0 if a=='cow' else b,NAME[a]) for a,b in V.items()]+[(F,'Everybody sing!')]; assert all((b[0]-a[0])*Q>=10 for a,b in zip(C_,C_[1:]+[(END*BAR/Q,'')])),'YouTube shows no chapters at all if one of them is shorter than ten seconds'
+CH='\n'.join(f'{tc(b)} {n}' for b,n in C_)
 def verse(a): s=SND[a]; return f"Old MacDonald had a farm, E-I-E-I-O!\nAnd on that farm he had {an(a)}, E-I-E-I-O!\nWith {an(s)} {s} here, and {an(s)} {s} there,\nHere {an(s)}, there {an(s)}, everywhere {an(s)} {s}!"
 T=f"""=== TITLE ===
 Old MacDonald Had a Farm 🐮 Animal Sounds Song for Kids | Knock Knock Pip

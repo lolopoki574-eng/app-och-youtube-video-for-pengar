@@ -12,7 +12,7 @@ def hook(img,t,a):
         for z in(0,1):
             x=0.
             for i,c in enumerate(s):
-                if c!=' ': k=back((t-b-15.5+.45-.05*(i+r*5))/.42,1.8)*(1-sm(t1+.02*i,t1+.25+.02*i,t)); g=glyph(c,132,SUN if r else WHITE); blit(img,g[z],g[2],g[3],W/2-n/2+x+w[i]/2,1385+r*140-10*abs(np.sin((t+.12*i)*np.pi)),max(k,0.),1.,.03*np.sin((t+i*.4)*np.pi))
+                if c!=' ': k=back((t-b-15.5+.45-.05*(i+r*5))/.42,1.8)*(1-sm(t1+.02*i,t1+.25+.02*i,t)); g=glyph(c,132,SUN if r else WHITE); blit(img,g[z],g[2],g[3],W/2-n/2+x+w[i]/2,1336+r*136-10*abs(np.sin((t+.12*i)*np.pi)),max(k,0.),1.,.03*np.sin((t+i*.4)*np.pi))
                 x+=w[i]
 if __name__=='__main__':
     a,out=sys.argv[1:3]; wav=sys.argv[3] if len(sys.argv)>3 else '_tmp/song.wav'; A,B=V[a]+15.5,V[a]+52; F=frames(A,B); idx={f:(i,k) for i,s in enumerate(scenes.SHOTS) for k,f in enumerate(frames(s[0],s[1])) if A<=tb(f)<B}
