@@ -87,7 +87,8 @@ SUNG=1 bash bygg.sh
 | `scenes.py`, `stage.py`, `rend.py` | Regi, kamera och ljus |
 | `overlay.py`, `badge.py` | Sångtexten i bild och kanalens märke |
 | `film.py`, `finish.py`, `short.py`, `thumb.py`, `kanal.py`, `texts.py` | Gör filmen, Shorts, miniatyrbilden, kanalens bilder och texterna |
-| `sheet.py`, `still.py`, `kolla.py`, `singtest.py`, `vq.py` | Kontroller av bild och sång |
+| `mindre.sh`, `visning.sh` | Kopian under 100 MB och de små kopiorna till sidan Publicera Pip |
+| `granska.py`, `sheet.py`, `still.py`, `kant.py`, `blink.py`, `kolla.py`, `singtest.py`, `vq.py` | Kontroller av film, bild och sång |
 
 ## Röster, ljud och licenser
 

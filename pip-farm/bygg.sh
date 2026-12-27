@@ -22,7 +22,7 @@ echo "Bondgården, åtta platser"; L=; for p in farm yard eve mud meadow pond ha
 
 echo "Bilden, fyra program delar på tagningarna"; for w in 1 2 3 4; do $P film.py & sleep 2; done; wait
 [ "$(ls raw/*.mkv | wc -l)" = 92 ] || { echo "FEL: tagningar saknas. Starta bygg.sh igen."; exit 1; }
-for k in 0 1 2 3; do $P finish.py $k 4 & done; wait; $P finish.py join klart/old-macdonald-en.mp4; bash mindre.sh klart/old-macdonald-en.mp4 klart/old-macdonald-en-mindre.mp4
+for k in 0 1 2 3; do $P finish.py $k 4 & done; wait; $P finish.py join klart/old-macdonald-en-master.mp4; bash mindre.sh klart/old-macdonald-en-master.mp4 klart/old-macdonald-en.mp4 265; bash mindre.sh klart/old-macdonald-en-master.mp4 klart/old-macdonald-en-mindre.mp4
 
 echo "Shorts, texter och miniatyrbild"; $P film.py -v 15 16 17 18 19 20 21 22 & $P film.py -v 65 66 67 68 69 70 71 72 & wait
 $P short.py pig klart/old-macdonald-short-grisen.mp4 & $P short.py elephant klart/old-macdonald-short-elefanten.mp4 & wait; $P texts.py; $P thumb.py; $P kanal.py; echo "ALLT KLART: filmerna ligger i pip-farm/klart"
