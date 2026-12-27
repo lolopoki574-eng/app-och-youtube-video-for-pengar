@@ -4,7 +4,7 @@ Barnfilmer om kycklingen Pip, färdiga att lägga upp på YouTube, och säljappe
 
 ## Nyaste filmen: Old MacDonald Had a Farm
 
-En sjungen engelsk barnvisa på knappt fyra minuter med Pip och alla sju djuren. Allt som behövs för YouTube finns här. Filmen läggs till så fort den är färdig, senare i dag (27 december).
+En sjungen engelsk barnvisa på knappt fyra minuter med Pip och alla sju djuren. Allt som behövs för YouTube finns här:
 
 | Vad | Fil |
 | --- | --- |
@@ -15,6 +15,8 @@ En sjungen engelsk barnvisa på knappt fyra minuter med Pip och alla sju djuren.
 | Titel, beskrivning och taggar | [old-macdonald-texter.txt](pip-farm/leverans/old-macdonald-texter.txt) |
 | Undertexter | [old-macdonald-undertexter.srt](pip-farm/leverans/old-macdonald-undertexter.srt?raw=true) |
 | Ny kanalbild och banner i samma stil | [ny-kanalbild.png](pip-farm/leverans/ny-kanalbild.png?raw=true), [ny-kanalbanner.jpg](pip-farm/leverans/ny-kanalbanner.jpg?raw=true) |
+
+Filmen är hårdare komprimerad här, eftersom GitHub inte tar emot filer över 100 MB. Versionen på 265 MB har högre bildkvalitet och passar bättre för YouTube. Den skapas av `bygg.sh`.
 
 Hur filmen är gjord står längst ner, under "Bygga om bondgårdsfilmen".
 
