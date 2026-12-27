@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pips flaskor – vattenflaskor för barn</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fffaf0;color:#1d1d24;font:500 17px/1.5 "Baloo 2",system-ui,sans-serif}
+header{background:#19b8c4;color:#fff;text-align:center;padding:40px 16px 48px}
+h1{font-size:clamp(2.2rem,8vw,3.6rem);margin:0;line-height:1.05}
+header p{margin:10px 0 0;font-size:1.2rem}
+main{max-width:1040px;margin:0 auto;padding:32px 16px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+article{background:#fff;border:2px solid #eee3cc;border-radius:22px;padding:18px;text-align:center}
+.flaska{width:128px;margin:0 auto}
+.kork{width:58px;height:30px;margin:0 auto;background:#3a3450;border-radius:12px 12px 4px 4px}
+.hals{width:74px;height:14px;margin:0 auto;background:#c9ced6}
+.kropp{height:236px;border-radius:30px 30px 22px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset -14px 0 18px #0001,inset 12px 0 12px #fff8}
+.kropp svg{width:108px}
+.kropp b{font-size:.95rem}
+h2{font-size:1.3rem;margin:14px 0 0}
+.pris{font-size:1.2rem;font-weight:800;margin:0 0 10px}
+.kop{display:block;background:#e2343f;color:#fff;text-decoration:none;border-radius:99px;padding:10px;font-weight:800}
+.kop:not([href]){background:#ddd6c6;color:#5d574a}
+section{margin-top:40px}
+footer{border-top:2px solid #eee3cc;padding:24px 16px 48px;text-align:center;font-size:.95rem}
+a:focus-visible{outline:3px solid #1d1d24;outline-offset:2px}
+</style>
+</head>
+<body>
+<header><h1 id="namn"></h1><p>Vattenflaskor för barn med Pip och vännerna</p></header>
+<main>
+<div class="grid" id="varor"></div>
+<p><small>Bilderna visar motivet på en tecknad flaska. Den riktiga flaskans form och färg kan se annorlunda ut.</small></p>
+<section>
+<h2>Frakt, retur och köpvillkor</h2>
+<p id="frakt"></p>
+<p>Varje flaska trycks när du beställer den. Du har 14 dagars ångerrätt från den dag du får paketet. Meddela oss via e-post, så får du veta vart flaskan ska skickas. Du betalar returfrakten. Vi betalar tillbaka inom 14 dagar från det att du meddelat oss, men kan vänta tills flaskan har kommit tillbaka.</p>
+<p>Är något fel på flaskan har du rätt att reklamera den i tre år.</p>
+<p>Vi använder dina uppgifter (namn, adress, e-post) bara för att leverera din beställning och sköta bokföringen. Vår tryckfirma får namnet och adressen för att kunna skicka paketet.</p>
+</section>
+</main>
+<footer id="saljare"></footer>
+<script src="installningar.js"></script>
+<script src="motiv.js"></script>
+<script>
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+document.getElementById('namn').textContent = BUTIK.namn;
+for (const m of MOTIV) {
+  const art = el('article'), flaska = el('div', 'flaska'), kropp = el('div', 'kropp');
+  kropp.style.background = m.farg;
+  kropp.innerHTML = m.svg;
+  kropp.append(el('b', '', `${m.namn} säger ${m.late}`));
+  flaska.append(el('div', 'kork'), el('div', 'hals'), kropp);
+  const lank = BUTIK.betallank[m.id];
+  const kop = el('a', 'kop', lank ? 'Köp' : 'Kommer snart');
+  if (lank) kop.href = lank;
+  art.append(flaska, el('h2', '', `Flaskan ${m.namn}`), el('p', 'pris', `${BUTIK.pris} kr`), kop);
+  document.getElementById('varor').append(art);
+}
+document.getElementById('frakt').textContent = `Frakten kostar ${BUTIK.frakt} kr per order.`;
+const uppgifter = [BUTIK.foretag, BUTIK.orgnr && `Org.nr ${BUTIK.orgnr}`, BUTIK.adress, BUTIK.epost].filter(Boolean);
+document.getElementById('saljare').textContent = uppgifter.length ? uppgifter.join(' · ') : 'Säljarens uppgifter fylls i innan butiken öppnar.';
+</script>
+</body>
+</html>

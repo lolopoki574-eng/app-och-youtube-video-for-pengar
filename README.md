@@ -1,6 +1,6 @@
 # app-och-youtube-video-for-pengar
 
-Barnfilmer om kycklingen Pip, färdiga att lägga upp på YouTube, och säljappen Kundfinnaren.
+Barnfilmer om kycklingen Pip, färdiga att lägga upp på YouTube, säljappen Kundfinnaren och butiken Pips flaskor.
 
 ## Det här finns här
 
@@ -12,6 +12,7 @@ Barnfilmer om kycklingen Pip, färdiga att lägga upp på YouTube, och säljappe
 | [pip-video](pip-video) | Programmen som gör filmerna |
 | [barnvideo](barnvideo) | De första filmerna, i enkel 2D: räkna med ballonger |
 | [kundfinnaren](kundfinnaren) | Appen som hjälper dig att hitta kunder. Öppna `index.html` i en webbläsare. Det du skriver sparas bara i den webbläsaren |
+| [butik](butik) | Butik för vattenflaskor för barn med Pip och vännerna |
 
 ## Hämta filmerna
 
