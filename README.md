@@ -4,7 +4,7 @@ Barnfilmer om kycklingen Pip, färdiga att lägga upp på YouTube, och säljappe
 
 ## Nyaste filmen: Old MacDonald Had a Farm
 
-En sjungen engelsk barnvisa på knappt fyra minuter med Pip och alla sju djuren. Allt som behövs för YouTube finns här. Filmen och de två Shortsen läggs till så fort de är färdiga, senare i dag (27 december).
+En sjungen engelsk barnvisa på knappt fyra minuter med Pip och alla sju djuren. Allt som behövs för YouTube finns här. Filmen läggs till så fort den är färdig, senare i dag (27 december).
 
 | Vad | Fil |
 | --- | --- |
