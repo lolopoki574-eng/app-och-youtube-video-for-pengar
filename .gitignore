@@ -30,3 +30,15 @@ pip-video/klart/whos-in-the-egg-en.mp4
 .env.*
 *.pem
 *.key
+
+# Bondgårdsfilmen (pip-farm): inspelade instrument, miljöer, råbilder och andra mellanfiler. bygg.sh skapar dem igen.
+pip-farm/.venv
+pip-farm/dl
+pip-farm/inst/
+pip-farm/_tmp/
+pip-farm/mesh/
+pip-farm/plates/
+pip-farm/raw/
+pip-farm/rawv/
+pip-farm/done/
+pip-farm/klart/old-macdonald-en.mp4
