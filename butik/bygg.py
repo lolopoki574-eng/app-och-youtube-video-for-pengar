@@ -8,15 +8,15 @@ HERE = Path(__file__).parent
 # Tryckytan i pixlar. Byt till måtten på tryckfirmans produktsida innan du laddar upp.
 WIDTH, HEIGHT = 2700, 1650
 
-BOTTLES = [  # id, namn på djuret, läte, flaskans färg
-    ('chick', 'Pip', 'pip pip!', '#bfe8ff'), ('frog', 'Grodan', 'kvack!', '#fff1a8'),
-    ('pig', 'Grisen', 'nöff!', '#c9efd2'), ('elephant', 'Elefanten', 'tuut!', '#ffe0ea'),
-    ('lion', 'Lejonet', 'rooar!', '#d6ecff'), ('cow', 'Kon', 'muu!', '#d5f2c4'),
-    ('cat', 'Katten', 'mjau!', '#ffd9b0'), ('sheep', 'Fåret', 'bää!', '#dcd3ff'),
+BOTTLES = [  # id, namn på djuret, läte
+    ('chick', 'Pip', 'pip pip!'), ('frog', 'Grodan', 'kvack!'),
+    ('pig', 'Grisen', 'nöff!'), ('elephant', 'Elefanten', 'tuut!'),
+    ('lion', 'Lejonet', 'rooar!'), ('cow', 'Kon', 'muu!'),
+    ('cat', 'Katten', 'mjau!'), ('sheep', 'Fåret', 'bää!'),
 ]
 
 art = {key: figurer.svg(key, color=True) for key, *_ in BOTTLES}
-data = [{'id': k, 'namn': n, 'late': l, 'farg': c, 'svg': art[k]} for k, n, l, c in BOTTLES]
+data = [{'id': k, 'namn': n, 'late': l, 'svg': art[k]} for k, n, l in BOTTLES]
 (HERE / 'motiv.js').write_text('const MOTIV = ' + json.dumps(data, ensure_ascii=False) + ';\n', encoding='utf-8')
 
 font = HERE / '.font' / 'baloo.ttf'
@@ -29,7 +29,7 @@ face = base64.b64encode(font.read_bytes()).decode()
 
 out = HERE / 'tryck'
 out.mkdir(exist_ok=True)
-for key, name, sound, _ in BOTTLES:
+for key, name, sound in BOTTLES:
     html = f'''<meta charset="utf-8"><style>
 @font-face{{font-family:B;src:url(data:font/ttf;base64,{face})}}
 html,body{{margin:0;background:transparent}}

@@ -17,7 +17,7 @@ article{background:#fff;border:2px solid #eee3cc;border-radius:22px;padding:18px
 .flaska{width:128px;margin:0 auto}
 .kork{width:58px;height:30px;margin:0 auto;background:#3a3450;border-radius:12px 12px 4px 4px}
 .hals{width:74px;height:14px;margin:0 auto;background:#c9ced6}
-.kropp{height:236px;border-radius:30px 30px 22px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset -14px 0 18px #0001,inset 12px 0 12px #fff8}
+.kropp{background:#e6f4f8;border:2px solid #b9d8e2;height:236px;border-radius:30px 30px 22px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:inset -14px 0 18px #0001,inset 12px 0 12px #fff8}
 .kropp svg{width:108px}
 .kropp b{font-size:.95rem}
 h2{font-size:1.3rem;margin:14px 0 0}
@@ -32,6 +32,7 @@ a:focus-visible{outline:3px solid #1d1d24;outline-offset:2px}
 <body>
 <header><h1 id="namn"></h1><p>Vattenflaskor för barn med Pip och vännerna</p></header>
 <main>
+<p>CamelBak Eddy+ Kids, klar flaska, 14 oz (ungefär 4 dl). Tillverkad av BPA-fri Tritan, med bitventil och bärhandtag. Tål översta hyllan i diskmaskinen. <strong>Rekommenderas från 3 år.</strong></p>
 <div class="grid" id="varor"></div>
 <p><small>Bilderna visar motivet på en tecknad flaska. Den riktiga flaskans form och färg kan se annorlunda ut.</small></p>
 <section>
@@ -50,8 +51,7 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 document.getElementById('namn').textContent = BUTIK.namn;
 for (const m of MOTIV) {
   const art = el('article'), flaska = el('div', 'flaska'), kropp = el('div', 'kropp');
-  kropp.style.background = m.farg;
-  kropp.innerHTML = m.svg;
+    kropp.innerHTML = m.svg;
   kropp.append(el('b', '', `${m.namn} säger ${m.late}`));
   flaska.append(el('div', 'kork'), el('div', 'hals'), kropp);
   const lank = BUTIK.betallank[m.id];
