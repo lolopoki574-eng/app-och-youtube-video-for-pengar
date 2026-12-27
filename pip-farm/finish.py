@@ -6,7 +6,7 @@ def where(): return {f:(i,k) for i,s in enumerate(scenes.SHOTS) for k,f in enume
 class Reader:
     def __init__(s): s.i=None
     def get(s,i,k):
-        if s.i!=i or k<s.k: s.i=i; s.k=-1; s.p=subprocess.Popen(['ffmpeg','-v','error','-threads','1','-i',f'raw/{i:03d}.mkv','-vf','scale=in_color_matrix=bt709:in_range=tv:out_range=pc','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
+        if s.i!=i or k<s.k: s.i=i; s.k=-1; s.p=subprocess.Popen(['ffmpeg','-v','fatal','-threads','1','-i',f'raw/{i:03d}.mkv','-vf','scale=in_color_matrix=bt709:in_range=tv:out_range=pc','-f','rawvideo','-pix_fmt','rgb24','-'],stdout=subprocess.PIPE)
         while s.k<k: b=s.p.stdout.read(W*H*3); s.k+=1
         assert len(b)==W*H*3,(i,k); return np.frombuffer(b,'u1').reshape(H,W,3).copy()
 if __name__=='__main__':

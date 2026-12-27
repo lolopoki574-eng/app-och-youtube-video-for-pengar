@@ -19,7 +19,11 @@ b=V['frog']; fx(b+20.5,'bubble',-10,.2,1.2); fx(b+22.5,'bubble',-9,.2,1.3); fx(b
 b=V['cat']; fx(b+21,'rustle',-7,.2); fx(b+23,'rustle',-6,.2,1.1); fx(b+25.7,'rustle',-1,.1,.8); fx(b+25.8,'whoosh2',-9,.1); fx(b+27.1,'meow1',-8,.1)
 b=V['lion']; fx(b+21,'rustle',-9,.2,1.2); fx(b+23.4,'growl',-19,.1,1.1); fx(b+25.8,'whoosh2',-9); fx(b+27.0,'rawr1',-6,.05); fx(b+51.2,'roar',-13,.0)
 b=V['elephant']; [fx(b+x,'boom',-2,.1,s) for x,s in((20,1.),(22,1.06),(24,1.12))]; fx(b+22.6,'boing2',-12,.1,.8); fx(b+25.8,'whoosh2',-7); fx(b+26.0,'thud',0); fx(b+26.15,'boom',-2,.3,.9); fx(b+27.0,'trumpet1',-9,.1); fx(b+51.5,'splash',-7,0,1.)
+for a,b in V.items():                                                        # little sounds for everybody who pops up
+    if a!='frog': [fx(b+x,'whoosh2',-21,p,1.25) for x,p in((44.5,-.45),(46.5,.45))]
+    n=dict(sheep=6,elephant=4).get(a,5); [fx(b+48.12+i*(.42 if n<6 else .34),'pop',-14,(-.35,.35,-.2,.2,0,.1)[i],1.+.09*i) for i in range(n)]
 # party
 fx(F-.6,'whoosh2',-13); fx(F+.12,'bubble',-19,.25,1.4); fx(F+14,'sparkle',-17); fx(F+22,'pop',-6,-.3); fx(F+22.1,'pop',-7,.3,1.2); fx(F+48.0,'rawr1',-5,.2); fx(F+50.0,'trumpet1',-5,-.2); fx(F+64,'pop',-3,-.4,.9); fx(F+64.1,'pop',-4,.4,1.1); fx(F+64.2,'sparkle',-10); fx(F+66,'whistle',-18,.3); fx(F+67.5,'pop',-8,.5,1.3); fx(F+68.6,'pop',-8,-.5,1.1); fx(F+71,'thud',-6)
+[fx(F+44.12+i*.38,'pop',-14,(0,-.25,.25,-.4,.4)[i],1.+.09*i) for i in range(5)]; [fx(O+k+.06,'pop',-12,p,1.+.08*i) for i,(k,p) in enumerate(((0.,-.4),(1.,.4),(1.5,-.2),(2.,.2),(3.,0.)))]
 fx(O+5,'glass',0); fx(O+6,'glass',0,0,1.03); fx(O+7.0,'p_giggle',-12,.1); fx(O+11.2,'giggle',-17,-.2); fx(O+13.6,'fallw',-20); fx(O+14.6,'pop',-9)
 SFX.sort()

@@ -1,4 +1,4 @@
-"""Everything that is pasted into YouTube, and the subtitles: texts.py -> leverans/texter-en.txt, leverans/undertexter-en.srt"""
+"""Everything that is pasted into YouTube, and the subtitles: texts.py -> leverans/old-macdonald-texter.txt, leverans/old-macdonald-undertexter.srt"""
 import overlay; from story import V,F,O; from song import Q
 tc=lambda b:(lambda s:f'{s//60}:{s%60:02d}')(int(round((b*Q))))
 NAME=dict(cow='Cow',pig='Pig',sheep='Sheep',frog='Frog',cat='Cat',lion='Lion',elephant='Elephant'); SND=dict(cow='moo',pig='oink',sheep='baa',frog='ribbit',cat='meow',lion='roar',elephant='toot')
@@ -36,7 +36,7 @@ old macdonald had a farm, old macdonald, nursery rhymes, kids songs, animal soun
 Audience: Yes, it's made for kids
 Category: Education
 Language: English
-Subtitles: undertexter-en.srt
+Subtitles: old-macdonald-undertexter.srt
 
 === SHORT 1 (pig): TITLE ===
 Who's in the MUD? 🐷💦 Old MacDonald #shorts
@@ -63,4 +63,4 @@ def srt():
     for i,p in enumerate(P): a=max(0,p['w'][0][1]*Q-.10); b=min(p['w'][-1][2]*Q+.25,P[i+1]['w'][0][1]*Q-.12 if i+1<len(P) else 1e9); o.append(f"{i+1}\n{ts(a)} --> {ts(b)}\n{('-' if p['eio'] else ' ').join(w[0] for w in p['w'])}\n")
     return '\n'.join(o)
 if __name__=='__main__':
-    t=T.split('=== TITLE ===\n')[1].split('\n')[0]; tags=T.split('=== TAGS ===\n')[1].split('\n')[0]; d=T.split('=== DESCRIPTION ===\n')[1].split('\n=== TAGS')[0]; assert len(t)<=100 and len(tags)<=500 and len(d)<=5000 and '<' not in d and '>' not in d,(len(t),len(tags),len(d)); open('leverans/texter-en.txt','w').write(T); open('leverans/undertexter-en.srt','w').write(srt()); print('titel',len(t),'taggar',len(tags),'beskrivning',len(d))
+    t=T.split('=== TITLE ===\n')[1].split('\n')[0]; tags=T.split('=== TAGS ===\n')[1].split('\n')[0]; d=T.split('=== DESCRIPTION ===\n')[1].split('\n=== TAGS')[0]; assert len(t)<=100 and len(tags)<=500 and len(d)<=5000 and '<' not in d and '>' not in d,(len(t),len(tags),len(d)); open('leverans/old-macdonald-texter.txt','w').write(T); open('leverans/old-macdonald-undertexter.srt','w').write(srt()); print('titel',len(t),'taggar',len(tags),'beskrivning',len(d))

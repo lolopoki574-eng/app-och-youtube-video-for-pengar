@@ -65,7 +65,7 @@ VQ='#version 330\nin vec2 p; out vec2 uv; void main(){ uv=p*.5+.5; gl_Position=v
 VS_PL='''#version 330
 in vec2 uv0; in float z0,zm; out vec2 uv; out float vm,vz; uniform mat4 uVP; uniform vec3 uC,uF,uRr,uU; void main(){ uv=uv0; vm=zm; vz=z0; vec2 n=uv0*2.-1.; gl_Position=uVP*vec4(uC+z0*(uF+uRr*n.x+uU*n.y),1.); }'''
 FS_PL='''#version 330
-in vec2 uv; in float vm,vz; layout(location=0) out vec4 o; uniform sampler2D uT,uZ,uS; uniform mat4 uVP; uniform vec3 uC,uF,uRr,uU; uniform float uCut; void main(){ if(uCut>0.){ float a=length(dFdx(uv)*vec2(1.7778,1.)),b=length(dFdy(uv)*vec2(1.7778,1.)); if(max(a,b)>uCut*min(a,b)) discard; } vec4 c=texture(uT,uv); if(c.a<.02) discard; float z=texture(uZ,uv).r; if(z<vm || (vm<-.005 && (texture(uS,uv).g<.5 ? vz<z*(1.+vm) : vz>z*(1.-1.6*vm)))) discard; vec2 n=uv*2.-1.; vec4 q=uVP*vec4(uC+z*(uF+uRr*n.x+uU*n.y),1.); gl_FragDepth=clamp(q.z/q.w*.5+.5,0.,.9999999); o=vec4(c.rgb/max(c.a,.02),texture(uS,uv).r); }'''
+in vec2 uv; in float vm,vz; layout(location=0) out vec4 o; uniform sampler2D uT,uZ,uS; uniform mat4 uVP; uniform vec3 uC,uF,uRr,uU; uniform float uCut,uNE; void main(){ if(uCut>0.){ float a=length(dFdx(uv)*vec2(1.7778,1.)),b=length(dFdy(uv)*vec2(1.7778,1.)); if(max(a,b)>uCut*min(a,b)) discard; } vec4 c=texture(uT,uv); float z=texture(uZ,uv).r; if(uNE>0.){ vec2 px=.75/vec2(textureSize(uZ,0)); float zn=min(min(texture(uZ,uv+vec2(px.x,0.)).r,texture(uZ,uv-vec2(px.x,0.)).r),min(texture(uZ,uv+vec2(0.,px.y)).r,texture(uZ,uv-vec2(0.,px.y)).r)); if(zn<z*.985) c=texelFetch(uT,ivec2(uv*vec2(textureSize(uT,0))),0); } if(c.a<.02) discard; if(z<vm || (vm<-.005 && (texture(uS,uv).g<.5 ? vz<z*(1.+vm) : vz>z*(1.-1.6*vm)))) discard; vec2 n=uv*2.-1.; vec4 q=uVP*vec4(uC+z*(uF+uRr*n.x+uU*n.y),1.); gl_FragDepth=clamp(q.z/q.w*.5+.5,0.,.9999999); o=vec4(c.rgb/max(c.a,.02),texture(uS,uv).r); }'''
 FS_SH='''#version 330
 in vec2 uv; out vec4 o; uniform sampler2D uD; uniform sampler2DShadow uSM; uniform mat4 uIV,uL; uniform vec4 uOc[96]; uniform int uNO; uniform float uSoft;
 void main(){ float d=texture(uD,uv).r; vec4 q=uIV*vec4(vec3(uv,d)*2.-1.,1.); vec3 P=q.xyz/q.w; vec4 l=uL*vec4(P,1.); vec3 s=l.xyz*.5+.5; float v=1.; if(s.x>0.&&s.x<1.&&s.y>0.&&s.y<1.&&s.z<1.){ v=0.; ivec2 ip=ivec2(gl_FragCoord.xy)&3; float a=float((ip.x*5+ip.y*7+((ip.x^ip.y)&1)*3)&15)/16.*6.283; for(int i=0;i<20;i++){ float r=sqrt((float(i)+.5)/20.); float t=float(i)*2.39996+a; v+=texture(uSM,vec3(s.xy+vec2(cos(t),sin(t))*r*uSoft,s.z-.0016)); } v/=20.; }
@@ -103,7 +103,7 @@ def brown(a,z,C0):
     l=(a[...,:3]@np.array([.25,.65,.10],'f4'))[...,None]; b=a.copy(); b[...,:3]=a[...,:3]*(1-m)+m*(.30*a[...,:3]*np.array([1.1,.80,.55],'f4')+.70*l*np.array([1.32,.74,.40],'f4')); return b
 def srgbf(c): return np.where(c<=.04045,c/12.92,((c+.055)/1.055)**2.4)
 # light on the characters per place: (sun desaturation, sun gain, bounce desaturation, bounce gain)
-CHL=dict(hay=(.25,1.05,.45,1.75),eve=(.45,1.10,.55,1.18)); CH0=(0,1.0,.50,1.10)
+CHL=dict(hay=(.35,.62,.60,.62),eve=(.45,1.10,.55,1.18)); CH0=(0,1.0,.50,1.10)
 VF='3f 3f 3f 3f 1f 1f 1f 4f 4f'; VN=['pos','nrm','cA','cB','mk','ao','fur','bi','bw']; SZ=[12,12,12,12,4,4,4,16,16]
 def fmt(use): f=[];n=[]
 def layout(names,use):
@@ -125,6 +125,55 @@ def grown(a,z,valid,K=131):
             if not todo.any(): break
             T=np.float32([[1,0,round(dx*r)],[0,1,round(dy*r)]]); g=lambda im,b: cv2.warpAffine(im,T,(a.shape[1],a.shape[0]),flags=cv2.INTER_NEAREST,borderMode=cv2.BORDER_CONSTANT,borderValue=b); ok=todo&(g(no,1)==0); c[ok]=g(a,0)[ok]; todo&=~ok
     q=cv2.GaussianBlur(c,(0,0),1.2); e=cv2.GaussianBlur(m.astype('f4'),(0,0),1.2)[...,None]; return M,zc.astype('f4'),c*(1-e)+q*e
+def barnfloor(a,z,C0,l):
+    "the yard: discs of the lawn lie in the barn, on top of its floor. Take them away, and let what is below the boards be dark"
+    h,w=z.shape; F=np.array(C0['look'],float)-np.array(C0['pos'],float); F/=np.linalg.norm(F); R=np.cross(F,[0,0,1.]); R/=np.linalg.norm(R); U=np.cross(R,F); t=math.tan(math.radians(C0['fov'])/2); nx=(np.arange(w)+.5)/w*2-1; ny=1-(np.arange(h)+.5)/h*2
+    P=[C0['pos'][i]+z*(F[i]+R[i]*t*nx[None]+U[i]*t*h/w*ny[:,None]) for i in range(3)]; m=(P[1]>5.62)&(P[1]<11.5)&(np.abs(P[0])<4.)&(P[2]<.12)&(a[...,3]>.5); a=a.copy(); z=z.copy()
+    if l=='ground':
+        for x0,x1,y0,y1,d in((798,834,1018,1084,40),(1486,1524,1013,1058,42)): a[y0:y1,x0:x1]=a[y0:y1,x0+d:x1+d]; z[y0:y1,x0:x1]=z[y0:y1,x0+d:x1+d]; m[y0:y1,x0:x1]=m[y0:y1,x0+d:x1+d]      # two flowers stand where the doors swing: grass there instead
+        a[m]=(.012,.006,.003,1.); z[m]*=1.05; return a,z
+    k=(m&(a[...,:3].sum(-1)<.004)).astype('u1'); k=cv2.morphologyEx(k,cv2.MORPH_OPEN,np.ones((3,3),'u1')); k=cv2.dilate(k,np.ones((7,7),'u1'))&m.astype('u1')
+    y0,y1=np.flatnonzero(k.any(1))[[0,-1]]+(-24,24); q=a[y0:y1,:,:3]; f=cv2.inpaint((np.sqrt(np.clip(q,0,1))*255+.5).astype('u1'),k[y0:y1],9,cv2.INPAINT_TELEA).astype('f4')/255; e=cv2.GaussianBlur(k[y0:y1].astype('f4'),(0,0),1.)[...,None]; a[y0:y1,:,:3]=q*(1-e)+cv2.GaussianBlur(f*f,(0,0),1.)*e; return a,z
+def hayfix(a,z,l):
+    "the hay barn: close the gaps between the boards (they shone blue and green), a real view behind the window, and no shovel that looks like a black box"
+    a=a.copy(); z=z.copy()
+    if l=='mid':
+        a[430:836,890:972]=0; z[430:836,890:972]=1000.; q=a[430:884,1990:2072]; d=(q[...,3]>0)&(q[...,:3].sum(-1)<.07); d=cv2.dilate(d.astype('u1'),np.ones((3,3),'u1'))>0; q[d]=0; z[430:884,1990:2072][d]=1000.
+        y0=1040; q=a[y0:]; k=((q[...,3]>.5)&(q[...,:3].sum(-1)<.05)).astype('u1'); f=cv2.inpaint((np.sqrt(np.clip(q[...,:3],0,1))*255+.5).astype('u1'),cv2.dilate(k,np.ones((3,3),'u1')),7,cv2.INPAINT_TELEA).astype('f4')/255; q[k>0,:3]=(.55*f*f)[k>0]; return a,z          # the straw lies in a black rim
+    X0,X1,Y0,Y1=1512,1842,352,646; m=((z>16.6)|(a[...,3]<.5)|((a[...,2]>.62*a[...,0])&(a[...,2]>.02))); m[1010:]=False; m[Y0:Y1,X0:X1]=False; m=cv2.dilate(m.astype('u1'),np.ones((3,5),'u1'))>0; m[Y0:Y1,X0:X1]=False; s=m.copy(); s[Y0-2:Y1+2,1484:X0+2]=False; a[s]=(.036,.014,.007,1.); z[m]=16.40; a[Y0-4:Y1+4,1482:X0+2]=a[Y0-4:Y1+4,1446:X0-34]; z[Y0-4:Y1+4,1482:X0]=16.40
+    f=np.zeros_like(a); f[1010:]=((a[1010:,:,1]>a[1010:,:,0]*.96)&(a[1010:,:,1]>.02))[...,None]; f=cv2.dilate(f[...,0],np.ones((3,3),'u1'))>0; a[f]=(.05,.02,.009,1.)
+    a[430:836,893:967]=a[430:836,819:893]; h_,w_=Y1-Y0,X1-X0
+    g=lambda k: np.load(f'{ROOT}/plates/yard_{k}.npz')['rgb'].astype('f4')[40:664,1060:1760]; S_,G=g('sky'),g('ground'); v=S_[...,:3]*(1-G[...,3:])+G[...,:3]; v=cv2.resize(v,(w_,h_),interpolation=cv2.INTER_AREA); v=cv2.GaussianBlur(v,(0,0),1.2)*1.12+.03; a[Y0:Y1,X0:X1,:3]=v; a[Y0:Y1,X0:X1,3]=1.; z[Y0:Y1,X0:X1]=18.6; return a,z
+def sunfix(a,z):
+    "the sunflower field: no small flowers where the actors stand, and none cut by the lower edge of the plate (they became long streaks)"
+    a=a.copy(); z=z.copy()
+    for x0,x1,y0,y1,d in((880,922,1050,1120,60),(643,707,1054,1128,-90),(722,766,1088,1138,60),(1174,1214,1058,1120,60),(212,302,1208,1296,400),(408,582,1208,1296,230),(1044,1216,1208,1296,-300),(1694,1772,1208,1296,-400),(1868,2192,1208,1296,-600)):
+        r=16 if y1==1296 else 5; w=np.minimum(1,np.minimum(np.minimum(np.arange(x1-x0)+1,np.arange(x1-x0)[::-1]+1)[None],np.arange(y1-y0)[:,None]+1)/r)[...,None].astype('f4'); a[y0:y1,x0:x1]=a[y0:y1,x0:x1]*(1-w)+a[y0:y1,x0+d:x1+d]*w; z[y0:y1,x0:x1]=z[y0:y1,x0+d:x1+d]
+    return a,z
+def rims(a,z,valid,box):
+    "far things right beside a near one have got some of its colour: take the colour from a little further away"
+    x0,x1,y0,y1=box; q=np.where(valid,z,1e4).astype('f4')[y0:y1,x0:x1]; n=cv2.erode(q,np.ones((7,7),'u1')); bad=(n<q/1.018)&(q<9e3); good=~bad&(q<9e3)&(cv2.dilate(np.where(q<9e3,q,0),np.ones((7,7),'u1'))<q*1.03); _,lab=cv2.distanceTransformWithLabels((~good).astype('u1'),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); Y,X=np.mgrid[:q.shape[0],:q.shape[1]]; ly=np.zeros(lab.max()+1,'i4'); lx=ly.copy(); ly[lab[good]]=Y[good]; lx[lab[good]]=X[good]; sy,sx=ly[lab],lx[lab]; m=bad&(q[sy,sx]>q*.985)&(q[sy,sx]<q*1.15); a=a.copy(); c=a[y0:y1,x0:x1]; c[m]=c[sy,sx][m]; return a
+BOX=dict(yard=(740,1610,440,1090))        # here everything goes on behind the edge (plate pixels), not only the crowns of trees
+def behind(a,z,su,valid,D=120,r=1.10,box=None):
+    "where something near hides something far in the same layer: the far thing goes on behind it, mirrored, so that no hole opens when the camera moves. Returns colour, depth and sun of that piece"
+    k=2; h,w=z.shape; zs=np.where(valid,z,0).astype('f4')[::k,::k]; v=zs>0; best=np.full(zs.shape,1e6,'f4'); Y,X=np.mgrid[:zs.shape[0],:zs.shape[1]]; Qy,Qx=Y.copy(),X.copy(); lo,hi=np.percentile(zs[v],[.5,99.5])
+    if hi<lo*1.15: return None
+    for T_ in np.geomspace(lo*1.06,hi*.98,9):
+        far=cv2.morphologyEx((v&(zs>T_*r**.5)).astype('u1'),cv2.MORPH_OPEN,np.ones((7,7),'u1'))>0; near=cv2.morphologyEx((v&(zs<T_/r**.5)).astype('u1'),cv2.MORPH_OPEN,np.ones((5,5),'u1'))>0          # cracks and twigs do not count
+        if far.sum()<30 or near.sum()<30: continue
+        d,lab=cv2.distanceTransformWithLabels((~far).astype('u1'),cv2.DIST_L2,5,labelType=cv2.DIST_LABEL_PIXEL); ly=np.zeros(lab.max()+1,'i4'); lx=ly.copy(); ly[lab[far]]=Y[far]; lx[lab[far]]=X[far]; m=near&(d<D/k)&(d<best); best[m]=d[m]; Qy[m]=ly[lab[m]]; Qx[m]=lx[lab[m]]
+    M=best<1e5
+    if not M.any(): return None
+    up=lambda q: cv2.resize(q.astype('f4'),(w,h),interpolation=cv2.INTER_LINEAR); Mf=(cv2.resize(M.astype('u1'),(w,h),interpolation=cv2.INTER_NEAREST)>0)&valid; y,x=np.mgrid[:h,:w]; qy=cv2.resize(Qy.astype('f4'),(w,h),interpolation=cv2.INTER_NEAREST)*k; qx=cv2.resize(Qx.astype('f4'),(w,h),interpolation=cv2.INTER_NEAREST)*k
+    c=np.zeros_like(a); zo=z.copy(); so=su.copy(); todo=Mf.copy(); zq=z[np.clip(qy,0,h-1).astype(int),np.clip(qx,0,w-1).astype(int)]
+    for s_ in(1.,.6,.3,.1,0.):
+        py=np.clip(qy+(qy-y)*s_+np.sign(qy-y)*3,0,h-1).astype(int); px=np.clip(qx+(qx-x)*s_+np.sign(qx-x)*3,0,w-1).astype(int); zp=z[py,px]; ok=todo&(~valid[py,px]|(np.abs(zp/zq-1)<.12)); c[ok]=a[py,px][ok]; zo[ok]=np.where(valid[py,px],zp,zq)[ok]; so[ok]=su[py,px][ok]; todo&=~ok
+    c[todo]=0; gr=cv2.GaussianBlur(c,(0,0),4); gr=((gr[...,1]>1.12*gr[...,0])&(gr[...,1]>1.25*gr[...,2])&(gr[...,3]>.5)&Mf).astype('u1'); gr=cv2.morphologyEx(gr,cv2.MORPH_OPEN,np.ones((25,25),'u1')); gr=(cv2.dilate(gr,np.ones((9,9),'u1'))>0)&Mf
+    if box: gr[box[2]:box[3],box[0]:box[1]]=(Mf&(c[...,3]>.4))[box[2]:box[3],box[0]:box[1]]
+    c[~gr]=0; Mf=gr          # only the crowns of trees: a house or a sheep would look torn
+    zd=cv2.dilate(np.where(Mf&(c[...,3]>.4),zo,0).astype('f4'),np.ones((13,13),'u1')); e=~Mf&valid&(zd>0)&(z>.90*zd); c[e]=a[e]
+    if not Mf.any(): return None
+    W_=cv2.GaussianBlur((best<D/k-9).astype('f4'),(0,0),4); c*=np.where(Mf,np.clip(up(W_)*1.6-.3,0,1),1.)[...,None]; return c,zo,so
 class Engine:
     def __init__(s,W=1920,H=1080,SS=1.5,shells=10):
         s.W,s.H=W,H; s.sw,s.sh=int(W*SS)//2*2,int(H*SS)//2*2; s.N=shells; c=s.c=mg.create_standalone_context(backend='egl'); P=c.program
@@ -161,10 +210,14 @@ class Engine:
                 b=cv2.GaussianBlur(cv2.copyMakeBorder(a,0,60,60,60,cv2.BORDER_REPLICATE),(0,0),w/210)[:-60,60:-60]; fg=c.texture((w,h),4,np.ascontiguousarray(b[::-1]).astype('f2').tobytes(),dtype='f2'); fg.repeat_x=fg.repeat_y=False; continue
             z=Z['z'].astype('f4'); al=a[...,3]
             if name=='mud' and l=='ground': a=brown(a,z,J['cam'])
+            if name=='sun' and l=='ground': a,z=sunfix(a,z)
+            if name=='hay' and l in('ground','mid'): a,z=hayfix(a,z,l)
+            if name=='yard' and l in('ground','mid'): a,z=barnfloor(a,z,J['cam'],l)
             ms=(al>.02)&(z>=899);
             if l!='sky': z=np.where(ms,cv2.erode(z,np.ones((5,5),'u1')),z)
             tx=lambda im,n,t:(lambda q:(setattr(q,'filter',(mg.LINEAR,mg.LINEAR) if n!=1 or t=='f1' else (mg.NEAREST,mg.NEAREST)),setattr(q,'repeat_x',False),setattr(q,'repeat_y',False),q)[-1])(c.texture((w,h),n,np.ascontiguousarray(im[::-1]).tobytes(),dtype=t,alignment=1))
             su=(np.clip(Z['sun'].astype('f4')@np.array([.3,.5,.2],'f4'),0,1)*255).astype('u1'); su=cv2.bilateralFilter(cv2.medianBlur(su,5),9,45,4) if l!='sky' else su; valid=(al>.5)&(z<899); gz=z.copy(); gx=None
+            if name in BOX and l=='mid': a=rims(a,z,valid,BOX[name])
             if l!='sky' and valid.any():                               # the grid needs a depth everywhere: take the nearest one that is real
                 k=4; q=cv2.resize(np.where(valid,z,1e4),(w//k,h//k),interpolation=cv2.INTER_AREA); q=cv2.erode(np.where(valid,z,1e4).astype('f4'),np.ones((k*3,k*3),'u1'))[k//2::k,k//2::k]; bad=q>9e3
                 if bad.any(): _,lab=cv2.distanceTransformWithLabels(bad.astype('u1'),cv2.DIST_L2,3,labelType=cv2.DIST_LABEL_PIXEL); vals=np.zeros(lab.max()+1,'f4'); vals[lab[~bad]]=q[~bad]; q=np.where(bad,vals[lab],q)
@@ -173,6 +226,9 @@ class Engine:
             zz=cv2.resize(gz,(g[0],g[1]),interpolation=cv2.INTER_NEAREST)[::-1].reshape(-1,1); fl=0*zz; far={}
             if l=='ground' and not os.environ.get('NOGROW'):            # flowers and grass are cut out exactly, and the ground behind them is drawn on its own
                 M,zc,cl=grown(a,z,valid); fl=-.012*cv2.resize(cv2.dilate(M.astype('u1'),np.ones((19,19),'u1')),(g[0],g[1]),interpolation=cv2.INTER_NEAREST)[::-1].reshape(-1,1).astype('f4'); q=cv2.erode(np.where(valid,zc,1e4).astype('f4'),np.ones((5,5),'u1'))[k//2::k,k//2::k]; q=np.where(q>9e3,gz,q); zu=cv2.resize(q,(g[0],g[1]),interpolation=cv2.INTER_NEAREST)[::-1].reshape(-1,1); vu=c.buffer(np.hstack([u,zu,0*zu]).astype('f4').tobytes()); L.append(dict(t=tx(cl.astype('f2'),4,'f2'),z=tx(np.where(valid,zc*1.003,z).astype('f4'),1,'f4'),s=tx(su,1,'f1'),vb=vu,va=c.vertex_array(s.ppl,[(vu,'2f 1f 1f','uv0','z0','zm')],ib),name='under')); su=np.dstack([su,M.astype('u1')*255])
+            if l=='mid' and not os.environ.get('NOBEH'):
+                B_=behind(a,z,su,valid,box=BOX.get(name))
+                if B_ is not None: cl,zc,sb=B_; vm_=(cl[...,3]>.4); q=cv2.erode(np.where(vm_,zc,1e4).astype('f4'),np.ones((k*3,k*3),'u1'))[k//2::k,k//2::k]; bad=q>9e3; _,lab=cv2.distanceTransformWithLabels(bad.astype('u1'),cv2.DIST_L2,3,labelType=cv2.DIST_LABEL_PIXEL); vals=np.zeros(lab.max()+1,'f4'); vals[lab[~bad]]=q[~bad]; q=np.where(bad,vals[lab],q); zu=cv2.resize(q,(g[0],g[1]),interpolation=cv2.INTER_NEAREST)[::-1].reshape(-1,1); vu=c.buffer(np.hstack([u,zu,0*zu]).astype('f4').tobytes()); L.append(dict(t=tx(cl.astype('f2'),4,'f2'),z=tx(np.where(vm_,zc*1.003,cv2.resize(q,(w,h),interpolation=cv2.INTER_NEAREST)*1.05).astype('f4'),1,'f4'),s=tx(sb,1,'f1'),vb=vu,va=c.vertex_array(s.ppl,[(vu,'2f 1f 1f','uv0','z0','zm')],ib),name='behind'))
             vb=c.buffer(np.hstack([u,zz,fl]).astype('f4').tobytes())
             if gx is not None and l in('mid','near'):                  # where something near hides something far: a second net on the far side, so that no hole opens along the edge
                 zx=cv2.resize(gx,(g[0],g[1]),interpolation=cv2.INTER_NEAREST)[::-1].reshape(-1,1); e=(zx>zz*1.03)[:,0]; F2=F[e[F].any(1)]
@@ -215,6 +271,7 @@ class Engine:
         def fr(pr): F=np.array(C0['look'],float)-np.array(C0['pos'],float); F/=np.linalg.norm(F); R=np.cross(F,[0,0,1.]); R/=np.linalg.norm(R); U=np.cross(R,F); t=math.tan(math.radians(C0['fov'])/2); st(pr,'uC',tuple(C0['pos'])); st(pr,'uF',tuple(F)); st(pr,'uRr',tuple(R*t)); st(pr,'uU',tuple(U*t*9/16)); w4(pr,'uVP',VP)
         if S['L']:
             fr(s.ppl); [st(s.ppl,n,i+1) for i,n in enumerate(('uT','uZ','uS'))]
+            st(s.ppl,'uNE',1. if S['name'] in('yard','hay','sun') else 0.)
             for l in S['L']: st(s.ppl,'uCut',2.4 if l['name'] in('mid','near') else 0.); l['t'].use(1); l['z'].use(2); l['s'].use(3); l['va'].render(); 'va2' in l and l['va2'].render()
         c.disable(mg.DEPTH_TEST); s.fhs.use(); g=s.psh; s.dep.use(1); s.sm.use(0); st(g,'uD',1); st(g,'uSM',0); w4(g,'uIV',np.linalg.inv(VP)); w4(g,'uL',Lm); st(g,'uSoft',.050/e); q=O[:96]; a=np.zeros((96,4),'f4'); a[:len(q)]=q; g['uOc'].write(a.tobytes()); g['uNO'].value=len(q); s.vq['sh'].render(mg.TRIANGLE_STRIP); s.fhs2.use(); s.hs.use(0); s.dep.use(1); g=s.phb; st(g,'uT',0); st(g,'uD',1); st(g,'uPx',(2./s.W,2./s.H)); s.vq['hb'].render(mg.TRIANGLE_STRIP)
         def blur(src,i,j,sx,sy,th=0.):

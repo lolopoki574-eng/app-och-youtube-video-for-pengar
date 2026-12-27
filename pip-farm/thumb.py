@@ -6,8 +6,8 @@ def three(S,t):
     "Pip in front with the ukulele, the cow and the pig beside him, the big ones behind"
     S.begin('farm',t); kw=S.cam((.0,.2,1.48),3.02,fwd=2.0,dof=1.15); S.rotor()
     S.word('EIEIO',(-.02,1.0,2.24),.50,0,None,beats=[-9]*5,gap=.12,arc=.36,bob=0)
-    ani(S,'elephant',lambda _: dict(up(112,112),trunk=dict(side=.9),head=(0,.0,.05)),x=.80,y=1.35,yaw=-.06,face=dict(GLAD,lidu=1.32),sing=False,scale=.90); ani(S,'lion',lambda _: dict(up(140,150),head=(0,-.03,-.04)),x=-.78,y=1.15,yaw=.06,face=GLAD,sing=False,scale=1.10)
-    ani(S,'cow',lambda _: dict(up(150,46),head=(0,-.04,.08)),x=-1.66,y=.10,yaw=.18,face=WOW,sing=False,scale=1.02); ani(S,'pig',lambda _: dict(up(46,150),head=(0,-.04,-.08)),x=1.66,y=.05,yaw=-.18,face=WOW,sing=False,scale=1.06)
+    ani(S,'elephant',lambda _: dict(up(112,112),trunk=dict(side=.9),head=(0,.0,.05)),x=.80,y=1.35,yaw=-.06,face=dict(GLAD,lidu=1.62,browh=1.35),sing=False,scale=.90); ani(S,'lion',lambda _: dict(up(140,150),head=(0,-.03,-.04)),x=-.78,y=1.15,yaw=.06,face=GLAD,sing=False,scale=1.10)
+    ani(S,'cow',lambda _: dict(up(150,46),head=(0,-.04,.08)),x=-1.66,y=.10,yaw=.18,face=WOW,sing=False,scale=1.02); ani(S,'pig',lambda _: dict(up(124,150),head=(0,-.04,-.08)),x=1.66,y=.05,yaw=-.18,face=WOW,sing=False,scale=1.06)
     uker(S,lambda _: dict(head=(0,-.05,.04)),x=0,y=-1.0,face=WOW,sing=False,scale=1.16); return kw
 def knock(S,t):
     "Pip at the barn door, and somebody very big looks out"
@@ -18,6 +18,6 @@ def make(f,W=1920,SS=2.,sh=12,word=None):
     H=W*9//16; S=Stage(W,H,SS,sh); S.look_=np.array([0,-7.,1.5]); t=402.55; f(S,t); kw=finish(S,f(S,t)); kw.update(sat=1.16,exp=1.06,vig=.06); im=S.e.render(**kw).copy()
     overlay.badge(im,99.,h=int(.27*H),pos=(int(.018*W),H-int(.27*H)-int(.025*H))); return im
 if __name__=='__main__':
-    o=sys.argv[1] if len(sys.argv)>1 else 'leverans/miniatyr-en.jpg'; v=sys.argv[2] if len(sys.argv)>2 else 'three'; W=int(sys.argv[3]) if len(sys.argv)>3 else 1920; im=make(globals()[v],W,2. if W>1000 else 1.5,12 if W>1000 else 8)
+    o=sys.argv[1] if len(sys.argv)>1 else 'leverans/old-macdonald-miniatyr.jpg'; v=sys.argv[2] if len(sys.argv)>2 else 'three'; W=int(sys.argv[3]) if len(sys.argv)>3 else 1920; im=make(globals()[v],W,2. if W>1000 else 1.5,12 if W>1000 else 8)
     if W>1280: im=cv2.resize(im,(1280,720),interpolation=cv2.INTER_AREA)
     cv2.imwrite(o,im[...,::-1],[1,94]); print(o,im.shape)

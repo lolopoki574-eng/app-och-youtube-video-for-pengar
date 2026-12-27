@@ -20,7 +20,7 @@ def phrases():
                 if n=='4' and k==0 and i==2: s+=','
                 T.append([s,x['t']/Q,(x['t']+x['len'])/Q,k==1 and n in'125'])
             for a,b in zip(T,T[1:]): a[2]=b[1]
-            P.append(dict(w=T,a=T[0][1]-.5,b=T[-1][2]+.45,eio=k==1 and n in'125'))
+            P.append(dict(w=T,a=T[0][1]-.5,b=T[-1][2]+.45,eio=k==1 and n in'125',knock=n=='2' and k==0))
     say=json.load(open(ROOT+'/say_len.json')) if os.path.exists(ROOT+'/say_len.json') else {}
     for k,b,txt in song.SPEECH:
         ws=txt.split(); L=say.get(k,1.5)/Q; c=np.cumsum([0]+[len(x)+1 for x in ws]); P.append(dict(w=[[x,b+L*c[i]/c[-1],b+L*c[i+1]/c[-1],False] for i,x in enumerate(ws)],a=b-.35,b=b+L+.7,eio=False))
@@ -50,16 +50,17 @@ def lyrics(img,t,cy=None,size=None,maxw=.80,wrap=False):
     "the line that is being sung; the word of the moment is yellow and jumps. wrap: two rows when one would get small"
     global PH; PH=PH or phrases(); H,W=img.shape[:2]; size=size or int(.070*H); cy=cy or H-int(.062*H)
     for p in PH:
-        if not p['a']<=t<=p['b']: continue
+        a0=p['a']+(.32 if wrap and p.get('knock') else 0.)               # in the narrow picture the three KNOCK! must be gone first
+        if not a0<=t<=p['b']: continue
         f=font(size); sp=f.getlength(' ')*(1.45 if not p['eio'] else 1.45*2.9); T=p['w']; w_=[f.getlength(w[0]) for w in T]; wd=lambda a,b: sum(w_[a:b])+sp*(b-a-1); n=len(T); cut=n
         if wrap and wd(0,n)>maxw*W: cut=min(range(1,n),key=lambda c:max(wd(0,c),wd(c,n)))
-        rows=[(0,cut)]+([(cut,n)] if cut<n else []); k0=min([1.18 if p['eio'] else 1.]+[maxw*W/wd(*r) for r in rows]); en=back((t-p['a'])/.42,1.6); ex=1-sm(p['b']-.22,p['b'],t); L=[]
+        rows=[(0,cut)]+([(cut,n)] if cut<n else []); k0=min([1.18 if p['eio'] else 1.]+[maxw*W/wd(*r) for r in rows]); en=back((t-a0)/.42,1.6); ex=1-sm(p['b']-.22,p['b'],t); L=[]
         for r,(a,b) in enumerate(rows):
             x=0.; y=cy+(r-(len(rows)-1)/2)*size*1.12*k0; X={}
             for i in range(a,b): X[i]=x+w_[i]/2; x+=w_[i]+sp
             x-=sp
             for i in range(a,b):
-                w=T[i]; on=w[1]-.04<=t<w[2]; u=(t-w[1]+.04); hop=math.sin(math.pi*min(1,max(0,u/.55)))*(.13 if on else 0); L.append((w[0],SUN if on else WHITE,W/2+(X[i]-x/2)*k0,y-hop*size+(1-en)*size*1.6,k0*(1+.12*sm(0,.12,u)*(1-sm(w[2]-w[1]-.05,w[2]-w[1]+.10,u)))))
+                w=T[i]; on=w[1]-.04<=t<w[2]; u=(t-w[1]+.04); hop=math.sin(math.pi*min(1,max(0,u/.55)))*(.13 if on else 0); L.append((w[0],SUN if on else WHITE,W/2+(X[i]-x/2)*k0,y-hop*size+(1-en)*size*1.6,k0*(1+min(.12,.75*sp/w_[i])*sm(0,.12,u)*(1-sm(w[2]-w[1]-.05,w[2]-w[1]+.10,u)))))
                 if p['eio'] and i<b-1: L.append(('-',WHITE,W/2+((X[i]+X[i+1])/2+(w_[i]-w_[i+1])/4-x/2)*k0,y+(1-en)*size*1.6,k0*.9))
         for z in(0,1):
             for s,c,px,py,k in L: g=glyph(s,size,c); blit(img,g[z],g[2],g[3],px,py,k,ex*min(1,en))

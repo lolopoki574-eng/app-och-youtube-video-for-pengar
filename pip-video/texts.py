@@ -74,7 +74,7 @@ Berättarröst: datorrösten Alma, https://huggingface.co/yeagersthlm/piper-voic
             orange=dict(title='Vem ryter i ägget? 🥚🙈 #shorts', description='Pip knackar på det orangea ägget ... och något RYTER! Titta på hela filmen med alla sju äggen på kanalen. 🐣\n\nBerättarröst: datorrösten Alma, https://huggingface.co/yeagersthlm/piper-voice-sv-alma (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/). Tonhöjden är ändrad.\n\n#shorts #barn #djurläten'))),
     en=dict(
         channel='Knock Knock Pip', alt=['Knock Knock Eggs', 'Pip Egg Parade'],
-        about="Knock, knock! Who's in the egg? 🐣 Join Pip, a curious little chick who finds colorful eggs with animals inside. We guess, count, make animal sounds and dance together. Gentle 3D cartoons for toddlers and preschoolers.",
+        about="Knock, knock! Who's there? 🐣 Join Pip, a curious little chick, and seven animal friends. We sing nursery rhymes, guess, count, make animal sounds and dance together. Gentle 3D cartoons for toddlers and preschoolers.",
         title="Who's in the Egg? 🥚 Surprise Eggs with Pip | Colors & Animal Sounds for Kids",
         description=f'''Knock, knock, knock! Who's in the egg? 🥚 Pip the chick finds seven colorful surprise eggs, and an animal is hiding in every one. Can your little one guess who it is before the egg cracks? The tiniest egg has the BIGGEST surprise!
 

@@ -5,6 +5,8 @@ def cl(x,a=0.,b=1.): return a if x<a else b if x>b else x
 def sm(a,b,x): t=cl((x-a)/(b-a)); return t*t*(3-2*t)
 def snap(x,k=2.): return math.tanh(k*x)/math.tanh(k)
 def back(x,c=1.7): x=cl(x); return 1+(c+1)*(x-1)**3+c*(x-1)**2
+def popin(x,s=.10): x=cl(x); return sm(0,.58,x)*(1+s)-s*sm(.55,1,x)      # comes in fast but with a soft start, goes a little too far and settles
+def wrap(a): return (a+pi)%tau-pi
 def out(x,k=3): return 1-(1-cl(x))**k
 def hop(p): p=cl(p); return 4*p*(1-p)
 def wob(x,f=2.2,d=3.): return 0. if x<0 else sin(tau*f*x)*math.exp(-d*x)
@@ -28,6 +30,7 @@ def mix(a,b,w,D=DEF):
         elif k in('hat','low','noik') or isinstance(u,(str,bool)) or isinstance(v,(str,bool)): o[k]=v if w>.5 else u
         elif u is None and v is None: o[k]=None
         elif k in('handL','handR','handM') and (u is None or v is None): o[k]=u if v is None else v
+        elif k=='yaw': o[k]=(v or 0.)-wrap((v or 0.)-(u or 0.))*(1-w)              # the short way round, so a finished spin is not unwound
         else: d=D.get(k,0.); o[k]=lerp(d if u is None else u,d if v is None else v,w)
     return o
 def add(p,**k):
@@ -128,27 +131,27 @@ def arcjump(t,t0,t1,p0,p1,h):
 def land(t,t1,d=.16): u=t-t1; return 1. if u<0 else 1-d*math.exp(-u*5.)*cos(u*9.)
 # ------------------------------------------------------------ every animal's own move on its own sound. PS: the beats of the sound
 def s_cow(PS):
-    def f(t): q=pulse(t,PS,.16,.85); return mix(step(t,.5),dict(hip=(0,-.03,-.02),spine=(.20,0,0),head=(0,-.30,.10*sin(pi*t)),armL=(60,64,.64),armR=(60,64,.64),sq=1.03,face=dict(browh=1.15)),q)
+    def f(t): q=pulse(t,PS,.28,.85); return mix(step(t,.5),dict(hip=(0,-.03,-.02),spine=(.20,0,0),head=(0,-.30,.10*sin(pi*t)),armL=(60,64,.64),armR=(60,64,.64),sq=1.03,face=dict(browh=1.15)),q)
     return f
 def s_pig(PS):
-    def f(t): q=pulse(t,PS,.12,.62); j=abs(sin(tau*2*t)); return mix(twist(t),dict(z=.05*j,hip=(0,0,-.05),spine=(.18,0,0),head=(0,-.20+.12*j,.06),armL=(62,26,.60),armR=(62,26,.60),sq=.955,nose=(0,-.22),face=dict(puff=.7,browh=1.,happy=.0)),q)
+    def f(t): q=pulse(t,PS,.24,.62); j=abs(sin(tau*2*t)); return mix(twist(t),dict(z=.05*j,hip=(0,0,-.05),spine=(.18,0,0),head=(0,-.20+.12*j,.06),armL=(62,26,.60),armR=(62,26,.60),sq=.955,nose=(0,-.22),face=dict(puff=.7,browh=1.,happy=.0)),q)
     return f
 def s_sheep(PS):
-    def f(t): q=pulse(t,PS,.12,.75); sh=sin(t*Q_*tau*8.5); return mix(upsway(t),dict(hip=(0,-.02,-.01),spine=(.12,0,0),head=(.02*sh,-.14,.055*sh),armL=(72+5*sh,46,.70),armR=(72-5*sh,46,.70),sq=1.03+.012*sh,face=dict(wide=1.1,browh=1.25)),q)
+    def f(t): q=pulse(t,PS,.24,.75); sh=sin(t*Q_*tau*8.5); return mix(upsway(t),dict(hip=(0,-.02,-.01),spine=(.12,0,0),head=(.02*sh,-.14,.055*sh),armL=(72+5*sh,46,.70),armR=(72-5*sh,46,.70),sq=1.03+.012*sh,face=dict(wide=1.1,browh=1.25)),q)
     return f
 def s_frog(PS):
     def f(t):
-        b=step(t,.4); c=max([0.]+[sm(-.30,-.02,t-p)*(1-sm(.20,.34,t-p)) for p in PS]); z=max([0.]+[.36*hop((t-p-.26)/.52) for p in PS]); up=min(1.,z/.16); b=mix(b,dict(hip=(0,0,-.13),spine=(.12,0,0),head=(0,-.10,0),armL=(28,30,.84),armR=(28,30,.84),sq=.86,footL=(-.05,0,0),footR=(.05,0,0),face=dict(puff=1.,browh=.9)),c); b=mix(b,dict(hip=(0,0,.02),head=(0,-.10,0),armL=(142,8,1.08),armR=(142,8,1.08),footL=(-.10,.05,-.09,.6),footR=(.10,.05,-.09,.6),sq=1.12,face=dict(browh=1.3)),up); b['z']=b.get('z',0)+z; return b
+        b=step(t,.4); c=max([0.]+[sm(-.30,-.02,t-p)*(1-sm(.20,.34,t-p)) for p in PS]); z=max([0.]+[.36*hop((t-p-.26)/.52) for p in PS]); up=max([0.]+[sm(.12,.46,t-p)*(1-sm(.58,.94,t-p)) for p in PS]); b=mix(b,dict(hip=(0,0,-.13),spine=(.12,0,0),head=(0,-.10,0),armL=(28,30,.84),armR=(28,30,.84),sq=.86,footL=(-.05,0,0),footR=(.05,0,0),face=dict(puff=1.,browh=.9)),c); b=mix(b,dict(hip=(0,0,.02),head=(0,-.10,0),armL=(142,8,1.08),armR=(142,8,1.08),footL=(-.10,.05,-.09,.6),footR=(.10,.05,-.09,.6),sq=1.12,face=dict(browh=1.3)),up); b['z']=b.get('z',0)+z; return b
     return f
 def s_cat(PS):
-    def f(t): q=pulse(t,PS,.14,.80); w=sin(tau*2*t); return mix(disco(t),dict(hip=(.05,0,-.01),hiprot=(0,.12,.16),spine=(.04,-.10,-.10),head=(.04,-.05,.22),armR=(126,48,.66),wristR=(0,-.35+.55*w),armL=(40,30,.72),sq=1.01,face=dict(happy=.0,browh=1.1,wide=1.05)),q)
+    def f(t): q=pulse(t,PS,.27,.80); w=sin(tau*2*t); return mix(disco(t),dict(hip=(.05,0,-.01),hiprot=(0,.12,.16),spine=(.04,-.10,-.10),head=(.04,-.05,.22),armR=(126,48,.66),wristR=(0,-.35+.55*w),armL=(40,30,.72),sq=1.01,face=dict(happy=.0,browh=1.1,wide=1.05)),q)
     return f
 def s_lion(PS):
-    def f(t): q=pulse(t,PS,.20,.80); return mix(clap(t),growl(1.),q)
+    def f(t): q=pulse(t,PS,.28,.80); return mix(clap(t),growl(1.),q)
     return f
 def stomp(t):
     s=snap(cos(pi*t)); d=down(t); l=sin(pi*t); return dict(x=.05*s,hip=(.05*s,0,-.035*d),hiprot=(0,.07*s,-.10*s),spine=(0,-.05*s,0),head=(.04*s,.03*d,.07*s),armL=(44-20*s,18,.92),armR=(44+20*s,18,.92),footL=(0,-.03,.12*max(0,l)**1.3),footR=(0,-.03,.12*max(0,-l)**1.3),sq=1-.03*d,trunk=dict(side=.35+.35*s,curl=.25+.2*s))
 def s_elephant(PS):
-    def f(t): q=pulse(t,PS,.18,.80); return mix(stomp(t),dict(hip=(0,.02,0),spine=(-.10,0,0),head=(0,-.24,0),armL=(108,12,1.),armR=(108,12,1.),sq=1.035,trunk=dict(up=1.),R=dict(earL=(0,0,-.55),earR=(0,0,.55)),face=dict(browh=1.2)),q)
+    def f(t): q=pulse(t,PS,.28,.80); return mix(stomp(t),dict(hip=(0,.02,0),spine=(-.10,0,0),head=(0,-.24,0),armL=(108,12,1.),armR=(108,12,1.),sq=1.035,trunk=dict(up=1.),R=dict(earL=(0,0,-.55),earR=(0,0,.55)),face=dict(browh=1.2)),q)
     return f
 Q_=.5; SIG=dict(cow=s_cow,pig=s_pig,sheep=s_sheep,frog=s_frog,cat=s_cat,lion=s_lion,elephant=s_elephant)

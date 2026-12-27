@@ -22,7 +22,11 @@ if __name__=='__main__':
         o=f'{D}/{i:03d}'
         if os.path.exists(o+'.mkv') and not A: continue
         try: os.close(os.open(o+'.lock',os.O_CREAT|os.O_EXCL|os.O_WRONLY))
-        except FileExistsError: continue
+        except FileExistsError:
+            try:
+                if os.path.getsize(o+'.lock')==0: continue                  # somebody is working on it
+                os.rename(o+'.lock',f'{o}.{os.getpid()}'); os.remove(f'{o}.{os.getpid()}'); os.close(os.open(o+'.lock',os.O_CREAT|os.O_EXCL|os.O_WRONLY))      # was put on hold: take it over
+            except (FileNotFoundError,FileExistsError): continue
         try:
             a,b,fn,q=scenes.SHOTS[i]; F_=frames(a,b); S.vk=scenes.VK.get(fn.__name__+(':'+q[1] if len(q)>1 and isinstance(q[1],str) else ''),S.vk0); t0=time.time(); p=enc(o+'.tmp',W,H); S.look_=np.array([0,-9.6,1.8]); fn(S,tb(F_[0]),*q)      # once without drawing, so that the eyes know where the camera is
             for f in F_: t=tb(f); p.stdin.write(S.e.render(**finish(S,fn(S,t,*q))).tobytes())

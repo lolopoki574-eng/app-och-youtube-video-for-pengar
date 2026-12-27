@@ -75,7 +75,7 @@ def main(out,lyr=True,stems=False):
     for k,b,_ in song.SPEECH: y=norm(np.load(f'_tmp/vo/say_{k}.npy'),-19); put(say,y,b*Q-.03)
     lead=comp(eq(lead,('hp',150),('pk',330,-2.0,1.),('pk',3200,2.2,.9),('hs',9000,1.5)),-22,3.,.005,.10,3.); say=comp(eq(say,('hp',150),('pk',3200,2.,.9)),-22,3.,.005,.10,3.)
     dbl=eq(dbl,('hp',220),('pk',3000,1,.9)); cho=comp(eq(cho,('hp',230),('pk',420,-2,1.),('pk',2800,1.5,.9),('lp',11000)),-16,2.5,.01,.15); own=comp(eq(own,('hp',90),('pk',2600,2.5,.9)),-22,3.,.005,.10,3.); fin=eq(fin,('hp',110),('pk',2500,1.5,.9))
-    o=envl(own,.02,.15); s=np.clip(o/.05,0,1)[:,None]; vo=lead*(1-.30*s)*db(0)+dbl*db(-10)+say*db(0.5)+own*db(-.8)+cho*db(-9.5)+fin*db(-13); vo+=rev(lead+say*.6+own*.8,.85)*.085+rev(cho+fin*.5,1.1,seed=2)*.10
+    o=envl(own,.02,.15); s=np.clip(o/.05,0,1)[:,None]; DB,CH,FI=[float(v) for v in os.environ.get('LAY','-13,-11.5,-15').split(',')]; vo=lead*(1-.30*s)*db(0)+dbl*db(DB)+say*db(0.5)+own*db(-.8)+cho*db(CH)+fin*db(FI); vo+=rev(lead+say*.6+own*.8,.85)*.085+rev(cho+fin*.5,1.1,seed=2)*.10
     for b,k,g,p,sp in story.SFX: put(fx,snd(k,sp),b*Q+OFF-(.0 if k not in('risew',) else .0),db(g-(1.5 if k in('knock','knockhi','squeak','drip','rustle','glass') else 6.5)),p*.8)
     fx+=rev(fx,.9,300,7000,seed=3)*.10
     # band: gain (dB) per track, plus tone
@@ -93,17 +93,17 @@ def main(out,lyr=True,stems=False):
         if k not in('bass','kick','tuba','tubas'): rm+=(y*.8).astype('f4')
     if not have: mus+=rev(rm,1.0,250,7500,seed=5)*.075; np.save(kf,mus.astype('f4')); open(kf+'.id','w').write(key)
     del rm; print('band',round(lvl(mus[8*SR:60*SR]),1),'voice',round(lvl(vo[8*SR:60*SR]),1),'fx',round(lvl(fx),1),flush=True)
-    e=envl(vo,.03,.22); d=np.clip(e/.09,0,1); mus=eq(mus,('pk',2600,-1.0,.6))*db(-2.6*d)[:,None]
+    e=envl(vo,.03,.22); d=np.clip(e/.09,0,1); mus=eq(mus,('pk',2600,-3.0,.7))*db(-2.6*d)[:,None]
     # the arrangement grows from verse to verse, the voice must stay in front: ride the band, and step aside for the animal's name
     pts=[(0,-1.5),(song.T0*4,-1.5)]+[(b_+x,g) for (a_,b_),g in zip(story.V.items(),(-2.3,-2.3,-2.8,-3.2,-3.3,-3.4,-4.2)) for x in(1,51)]+[(story.F+1,-4.2),(story.O-1,-4.2),(story.O,-2.5)]; ride=np.interp(np.arange(N)/SR/Q,[p[0] for p in pts],[p[1] for p in pts]).astype('f4'); u=np.arange(N,dtype='f4')/SR/Q
     for b_ in [v+26 for v in story.V.values()]+[story.F+22]: ride-=4.0*np.clip((u-b_-.28)/.12,0,1)*np.clip((b_+1.9-u)/.4,0,1)
     mus*=db(ride)[:,None]
-    m=vo*db(1.6)+mus*db(-7.6)+fx; m=eq(m,('hp',30)); m=comp(m,-14,1.8,.02,.18,0.); mt=pyln.Meter(SR)
+    m=vo*db(2.6)+mus*db(-8.3)+fx; m=eq(m,('hp',30)); m=comp(m,-14,1.8,.02,.18,0.); mt=pyln.Meter(SR)
     n1=int(.9*SR); m[-n1:]*=np.linspace(1,0,n1)[:,None]**1.3
     for _ in range(4): l=mt.integrated_loudness(m); m=lim(m*db(-14.0-l),db(-1.35))
     pk=np.abs(signal.resample_poly(m,4,1,axis=0)).max(); print('LUFS',round(mt.integrated_loudness(m),2),'topp dB',round(20*np.log10(pk),2),'sekunder',round(len(m)/SR,2),flush=True); sf.write(out,m.astype('f4'),SR,subtype='PCM_24')
     if stems: sf.write(out[:-4]+'_vox.wav',(vo*.8).astype('f4'),SR); sf.write(out[:-4]+'_mus.wav',(mus*.8).astype('f4'),SR)
-    vo*=db(1.6); mus*=db(-7.6); r=lambda a,b:[float(round(lvl(x[int(a*Q*SR):int(b*Q*SR)]),1)) for x in(vo,mus,fx)]
+    vo*=db(2.6); mus*=db(-8.3); r=lambda a,b:[float(round(lvl(x[int(a*Q*SR):int(b*Q*SR)]),1)) for x in(vo,mus,fx)]
     for a,bb in story.V.items(): print(f'{a:9} rad1 {r(bb,bb+13)} knack {r(bb+16,bb+19)} träff {r(bb+26,bb+28)} läte {r(bb+36,bb+43)} (röst, band, effekt)')
     print('final',r(story.F,story.F+13),r(story.F+52,story.F+71))
 if __name__=='__main__': main(sys.argv[1] if len(sys.argv)>1 else '_tmp/song.wav',stems='stems' in sys.argv)

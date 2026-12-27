@@ -3,7 +3,7 @@ BPM=120; Q=60/BPM; BAR=4*Q; FPS=24
 # word -> syllables as onset.vowel.coda (Kokoro's phonetic letters; ` = short, unreleased)
 W=dict(old=['.ˈO.ld`'],macdonald=['m.ˌæ.k`','d.ˈɑ.n','.ə.ld`'],had=['h.ˈæ.d'],a=['.ˈʌ.'],farm=['f.ˈɑː.ɹm'],E=['.ˈi.'],I=['.ˈI.'],O=['.ˈO.'],on=['.ˈɔ.n'],that=['ð.ˈæ.t'],he=['h.ˈi.'],some=['s.ˈʌ.m'],an=['.ˈæ.n'],
  cow=['k.ˈW.'],pig=['p.ˈɪ.ɡ'],sheep=['ʃ.ˈi.p'],frog=['fɹ.ˈɑ.ɡ'],cat=['k.ˈæ.t'],lion=['l.ˈI.','j`.ə.n'],elephant=['.ˈɛ.','l.ə.','f.ə.nt'],friends=['fɹ.ˈɛ.ndz'],
- moo=['m.ˈu.'],oink=['.ˈY.ŋk'],baa=['b.ˈæ.'],ribbit=['ɹ.ˈɪ.','b.ɪ.t'],meow=['mj.ˈW.'],roar=['ɹ.ˈɔɹ.'],toot=['t.ˈu.t'],here=['h.ˈɪɹ.'],there=['ð.ˈɛɹ.'],everywhere=['.ˈɛ.v`','ɹ.i.','w.ˌɛɹ.'])
+ moo=['m.ˈu.'],oink=['.ˈY.ŋk'],baa=['b.ˈɑː.'],ribbit=['ɹ.ˈɪ.','b.ɪ.t'],meow=['mj.ˈW.'],roar=['ɹ.ˈɔɹ.'],toot=['t.ˈu.t'],here=['h.ˈɪɹ.'],there=['ð.ˈɛɹ.'],everywhere=['.ˈɛ.v`','ɹ.i.','w.ˌɛɹ.'])
 W['with']=['w.ɪ.']; W['and']=['.ˈæ.nd`']
 ANIMALS=[('cow','moo'),('pig','oink'),('sheep','baa'),('frog','ribbit'),('cat','meow'),('lion','roar'),('elephant','toot')]
 KEY=dict(cow=-2,pig=-2,sheep=-2,frog=0,cat=0,lion=0,elephant=0,finale=1)

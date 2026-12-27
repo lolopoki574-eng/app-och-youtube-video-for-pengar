@@ -77,8 +77,8 @@ class Stage:
             q=cx/(tot/2+1e-6); f=u/.55 if drop else 1.; fall=drop*(1-min(f,1.)**2) if f<1 else drop*.16*hop((u-.55)/.40) if u<.95 else 0.
             sq=1+.22*wob(u if not drop else u-.55,1.5,4.2); r=-q*arc*.55+.05*sin(pi*(s.t+i*.5))*bob+.10*wob(u,1.1,3.)*(1 if i%2 else -1); z=arc*sz*(1-q*q)*.42+(.030*sin(pi*s.t+i*.9)*bob)*sz+fall; sc=sz*k*grow
             M=T(np.array(p,float)+rz(yaw)@V3(cx*sz,0,z))@M3(rz(yaw)@rx(tilt)@ry(r))@M3(np.diag([sc/math.sqrt(sq),sc,sc*sq])); s.e.draw(f'L/{c}/a','gloss',M,shadow,col=srgb(col)); s.e.draw(f'L/{c}/b','gloss',M,False,col=(.96,.95,.93))
-    def butterflies(s,n=3,seed=0,box=None,cols=('ff7ab8','ffc928','6fc0ff','ffffff')):
-        y0=dict(mud=1.7,pond=1.6,meadow=2.9,sun=2.7,farm=2.2).get(s.set,2.8); 
+    def butterflies(s,n=3,seed=0,box=None,dy=0.,cols=('ff7ab8','ffc928','6fc0ff','ffffff')):
+        y0=dict(mud=1.7,pond=1.6,meadow=2.9,sun=2.7,farm=2.2).get(s.set,2.8)+dy          # dy: further back, when somebody stands far away from the camera
         for i in range(n):
             sd=(-1)**(i+seed); box_=box or ((1.5*sd,3.6*sd),(y0-.6,y0+.9),(.55,1.35))       # always behind the actors
             a=[rnd('bf',seed,i,k) for k in range(6)]; T_=s.T; X=[(b[0]+b[1])/2+(b[1]-b[0])/2*(.75*sin(T_*(.32+.22*a[k])+a[k]*tau+k)+.25*sin(T_*(.9+.4*a[k+1])+k*2)) for k,b in enumerate(box_)]; d=.75*(.32+.22*a[0])*cos(T_*(.32+.22*a[0])+a[0]*tau)*sd; yaw=.75*math.tanh(d*9); w=.62*sin(T_*17+i*2)+.42; c=srgb(cols[(i+seed)%len(cols)]); X[2]+=.05*sin(T_*17+i*2+1.2); G=T(X)@M3(rz(yaw)@rx(1.0))@M3(np.eye(3)*1.6)
@@ -124,8 +124,8 @@ class Stage:
         dz=dr=dy=dp=0.
         if spring>0:
             W=[(i*.045,math.exp(-5.2*i*.045)*sin(15.5*i*.045)) for i in range(1,11)]; S=sum(w for _,w in W); g=lambda p:(p.get('z',0)+(p.get('hip',(0,0,0))[2])*k*1.6,p.get('hiprot',(0,0,0))[1]+p.get('spine',(0,0,0))[1]+(p.get('head',(0,0,0))[2] if len(p.get('head',()))>2 else 0),p.get('yaw',0)+p.get('hiprot',(0,0,0))[2]*.6+p.get('spine',(0,0,0))[2]*.6+p.get('head',(0,0,0))[0],p.get('hiprot',(0,0,0))[0]+p.get('spine',(0,0,0))[0]+p.get('head',(0,0,0))[1]); c0=g(f(t)); c=np.zeros(4)
-            for tt,w in W: c+=np.array(g(f(t-tt/Q)))*(w/S)
-            dz,dr,dy,dp=(c-np.array(c0))*spring
+            for tt,w in W: d=np.array(g(f(t-tt/Q)))-c0; d[2]=wrap(d[2]); c+=d*(w/S)          # a finished spin is no turn
+            dz,dr,dy,dp=c*spring
         R=dict(p.get('R') or {}); s2=sin(pi*t-.9)*sway; e1,e2=cl(dz*3.2,-.75,.75),cl(dr*1.1,-.6,.6); J=lambda n_,r:R.__setitem__(n_,tuple(a+b for a,b in zip(R.get(n_,(0,0,0)),r)))
         if n in('cow','sheep'): J('earL',(e1+e2,-dy*.6,0)); J('earR',(-e1+e2,-dy*.6,0)); J('tipL',(e1*.9+e2*.6,0,0)); J('tipR',(-e1*.9+e2*.6,0,0))
         elif n in('pig','cat','lion'): J('earL',(e2+e1*.35,dp*.8+dz*1.2,0)); J('earR',(e2-e1*.35,dp*.8+dz*1.2,0)); J('tipL',(e2*1.1+e1*.3,dp*1.1-dz*2.6,0)); J('tipR',(e2*1.1-e1*.3,dp*1.1-dz*2.6,0))

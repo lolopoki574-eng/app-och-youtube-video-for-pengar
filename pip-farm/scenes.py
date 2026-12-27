@@ -25,7 +25,7 @@ def tocam(t,b,y): return y*(1-.80*sm(b+18.35,b+18.95,t))      # after the knocks
 def grip(a,side): B=a.B[a.ix['hand'+side]]; return (a.BW[a.ix['hand'+side]]@np.array([*(np.array(B['j'])*.35+np.array(B['e'])*.65),1.]))[:3]
 def knockw(S,b,p,h=.20,txt='KNOCK!',dx=.50,dz=.42,sgn=1):
     if S.vert: p=(S.tx,p[1],1.66); dx=.10                       # above the head in the narrow picture
-    for i,k in enumerate(KN): S.word(txt,(p[0]+sgn*(i-1)*dx,p[1],p[2]+i*dz),h,b+k,b+k+1.9 if not S.vert else b+18.75,stag=.015,k0=i*2,cols=[COL[(i*2)%6]],bob=.4)
+    for i,k in enumerate(KN): S.word(txt,(p[0]+sgn*(i-1)*dx,p[1],p[2]+i*dz),h,b+k,b+k+1.9 if not S.vert else b+18.42,stag=.015,k0=i*2,cols=[COL[(i*2)%6]],bob=.4)
 def swing(S,t,ps,rest=(82,30,.62),hit=(96,14,1.05)): return lerp(rest,hit,pulse(t,ps,.20,.34))
 # ================================================================ opening
 def in_a(S,t):
@@ -39,7 +39,7 @@ def in_b(S,t):
     L=(0,-1.0,2.7) if 7.1<t<8.6 else 'cam'; pip(S,seq((4,pres),(7.0,up),(8.55,bo,.06),(9.15,gi)),x=0,y=0,hat=(.05*wob(t-8.6,1.1,2.),.10*wob(t-8.6,1.4,2.),hz) if t>7. else None,look=L,face=dict(smile=1.1)); S.burst(8.6,(0,-.2,1.35),12,'spark',5,.8,1.2); return kw
 def in_c(S,t):
     S.begin('farm',t); kw=S.cam((0,0,ln(t,10,16,.92,.86)),ln(t,10,16,2.7,2.05),fwd=ln(t,10,16,1.6,2.8),side=.0); S.rotor(); S.butterflies(3,1)
-    j=lambda t: jump(t,.22); sp=lambda t: {**spin(t,11.,2.2,2),'armL':(120,10,1.),'armR':(120,10,1.),'hip':(0,0,-.02)}; f=seq((9,j),(11.,sp,.2),(13.2,lambda t: step(t,.4)))
+    j=lambda t: jump(t,.22); sp=lambda t: {**spin(t,11.,2.2,2),'armL':(120,10,1.),'armR':(120,10,1.),'hip':(0,0,-.02)}; f=seq((9,j),(10.9,sp,.35),(13.2,lambda t: step(t,.4)))
     if t<13.2: pip(S,f,face=JOY)
     else: uker(S,f,face=dict(JOY,open=.45 if t<14 else 0.))
     S.burst(13.2,(0,-.3,.6),26,'spark',8,1.,1.6,size=.13); S.notes((.45,-.2,1.1),13.6,5,2); return kw
@@ -55,7 +55,7 @@ def p_pig1(S,t,b):
 def p_pig2(S,t,b):
     S.begin('farm',t); kw=S.cam((0,.7,1.42),ln(t,b+8,b+16,3.5,3.15),fwd=1.8,side=ln(t,b+8,b+16,.3,-.3)); S.rotor(); eio(S,b,(0,2.4,2.02),.58,drop=2.6); f=seq((b,lambda t: clap(t)),(b+12,disco)); pip(S,f,x=-.72,y=-.05,yaw=.08,face=JOY); ani(S,'cow',mir(f),x=.74,y=.25,yaw=-.08,face=JOY); return kw
 def p_sheep1(S,t,b):
-    S.begin('farm',t); y=ln(t,b,b+8,2.9,.3); fw=ln(t,b,b+8,3.,.5); kw=S.cam((.55,y,1.05),2.75,fwd=fw); S.rotor(); S.butterflies(4,4)
+    S.begin('farm',t); y=ln(t,b,b+8,2.9,.3); fw=ln(t,b,b+8,3.,.5); kw=S.cam((.55,y,1.05),2.75,fwd=fw); S.rotor(); S.butterflies(4,4,dy=2.2)
     for n,dx,dy,d in(('cow',-1.05,.75,.0),('pig',1.05,.70,.0),('pip',0,0,0.)): (pip if n=='pip' else lambda S,f,**k: ani(S,n,f,**k))(S,dl(mv(n,.33),d),x=.55+dx,y=y+dy,face=JOY if n!='pip' else SMI)
     return kw
 def p_sheep2(S,t,b):
@@ -87,7 +87,7 @@ def p_lion1(S,t,b):
         f=plus(dl(mv(n,.475,i==0),0),head=(-.45,-.03,0)); f=f if i==0 else fput(f,armL=(80,78,.86),armR=(80,78,.86)); xx=x-[0,1.05,2.12,3.15,4.10,5.0][i]; (pip(S,f,x=xx,y=.2,yaw=1.22,face=JOY) if n=='pip' else ani(S,n,f,x=xx,y=.30+.04*i,yaw=1.22,face=JOY))
     return kw
 def p_lion2(S,t,b): S.begin('farm',t); kw=S.cam((0,.6,1.45),ln(t,b+8,b+16,4.2,3.8),fwd=1.2,side=ln(t,b+8,b+16,-.3,.3)); S.rotor(); eio(S,b,(0,2.7,2.25),.66,drop=2.4); row(S,(('cat',-2.65,.5),('cow',-1.55,.1),('pip',-.50,-.35),('pig',.62,-.25),('sheep',1.72,.1),('frog',2.75,.4)),seq((b,disco),(b+12,lambda t: jump(t,.22))),y=.4); return kw
-def p_ele1(S,t,b): S.begin('farm',t); kw=S.cam((0,.7,1.22),ln(t,b,b+8,4.6,4.0),fwd=ln(t,b,b+8,.2,1.4),side=ln(t,b,b+8,.3,-.3)); S.rotor(); S.butterflies(4,7); row(S,(('lion',-1.5,1.5),('cow',.05,1.7),('cat',1.55,1.5),('sheep',-2.35,.1),('pip',-.72,-.45),('pig',.80,-.35),('frog',2.2,.0)),seq((b,upsway),(b+4,clap)),y=.3,yaw=.05); return kw
+def p_ele1(S,t,b): S.begin('farm',t); kw=S.cam((0,.7,1.22),ln(t,b,b+8,4.6,4.0),fwd=ln(t,b,b+8,.2,1.4),side=ln(t,b,b+8,.3,-.3)); S.rotor(); S.butterflies(4,7,dy=1.3); row(S,(('lion',-1.5,1.5),('cow',.05,1.7),('cat',1.55,1.5),('sheep',-2.35,.1),('pip',-.72,-.45),('pig',.80,-.35),('frog',2.2,.0)),seq((b,upsway),(b+4,clap)),y=.3,yaw=.05); return kw
 def p_ele2(S,t,b): S.begin('farm',t); kw=S.cam((0,.7,1.65),ln(t,b+8,b+16,4.7,4.2),fwd=.9,side=ln(t,b+8,b+16,-.3,.3)); S.rotor(); eio(S,b,(0,3.1,2.62),.72,arc=.4); row(S,(('lion',-1.5,1.5),('cow',.05,1.7),('cat',1.55,1.5),('sheep',-2.35,.1),('pip',-.72,-.45),('pig',.80,-.35),('frog',2.2,.0)),seq((b,lambda t: jump(t,.24)),(b+12.5,twist)),y=.3,yaw=.05); return kw
 for a in AN: n='ele' if a=='elephant' else a; shot(V[a],V[a]+8,globals()[f'p_{n}1'],V[a]); shot(V[a]+8,V[a]+15.5,globals()[f'p_{n}2'],V[a])
 # ================================================================ line two: knock, wait, and out it comes
@@ -135,7 +135,7 @@ def mrings(S,t,p,s=.85,c='a87a4e'):
         for k in range(26): a=k*tau/26; S.pt((p[0]+cos(a)*(.36+s*u*.7),p[1]+sin(a)*(.30+s*u*.62),-.030),.030*(1-.4*u),8,srgb(c),.55*(1-u),0,2.2)
 PADC={1:srgb('2f8d3c')}
 def pig_k(S,t,b):
-    S.begin('mud',t); kw=S.cam((-1.72,2.3,1.12),ln(t,b+15.5,b+20,2.75,2.45),fwd=2.7,side=-.1); f=seq((b,lambda t: dict(armL=lerp((140,48,.66),(146,62,1.04),pulse(t,[b+k for k in KN],.20,.34)),armR=(36,14,.85),head=(-.30,-.10,-.05),hip=(0,0,-.015*down(t)))),(b+18.75,lambda t: dict(think(t),head=(.35,-.04,.08)))); pip(S,f,x=-2.32,y=2.38,yaw=-.80 if t<b+18.6 else -.80+.75*sm(b+18.6,b+19.1,t),look='cam' if t>b+18.7 else (-2.95,2.5,1.25),face=SMI); knockw(S,b,(-.62,2.6,1.18),.25,dx=.10,dz=.36); S.butterflies(2,8); return kw
+    S.begin('mud',t); kw=S.cam((-1.72,2.3,1.12),ln(t,b+15.5,b+20,2.75,2.45),fwd=2.7,side=-.1); f=seq((b,lambda t: dict(armL=lerp((140,48,.66),(146,62,1.04),pulse(t,[b+k for k in KN],.20,.34)),armR=(36,14,.85),head=(-.30,-.10,-.05),hip=(0,0,-.015*down(t)))),(b+18.75,lambda t: dict(think(t),head=(.35,-.04,.08)))); pip(S,f,x=-2.32,y=2.38,yaw=-.80 if t<b+18.6 else -.80+.75*sm(b+18.6,b+19.1,t),look='cam' if t>b+18.7 else (-2.95,2.5,1.25),face=SMI); knockw(S,b,(-.62,2.6,1.18),.25,dx=.10,dz=.36); S.butterflies(2,8,dy=1.8); return kw
 def pig_a(S,t,b):
     S.begin('mud',t); kw=S.cam((-.75,.85,.78),ln(t,b+20,b+25.5,2.9,2.45),fwd=2.8,side=ln(t,b+20,b+25.5,-.2,.2)); [bubble(S,t,b+x,(px,py),r) for x,px,py,r in((20.0,.2,.8,.17),(20.5,-.15,.6,.13),(21.8,.8,.9,.15),(22.2,.55,.7,.2),(24.0,-.1,.75,.2),(24.5,.15,.9,.16),(24.8,-.3,.8,.22),(25.0,.05,.65,.2))]
     up=sm(b+22.6,b+23.1,t)*(1-sm(b+24.9,b+25.3,t)); x=ln(t,b+22.6,b+25.2,1.15,-.15)
@@ -214,7 +214,7 @@ def leaves(S,t,sh=0.,part=0.):
     for i,(x,y,s) in enumerate(((.16,1.88,.50),(1.36,1.90,.55))): S.prop('flower',T((x,y,0))@M3(ry(.03*sin(t*1.4+i*2)+.04*sh*sin(t*29+i)+(-1 if x<.75 else 1)*1.2*part))@M3(np.eye(3)*s))
 def lion_hid(S,t,sh=0.,**k): return ani(S,'lion',dict(yaw=pi+.05*sh*sin(t*33),armL=(8,0,.7),armR=(8,0,.7),head=(0,.10,.04*sin(t*1.6)),z=.10,hip=(0,0,.0)),x=LP[0],y=LP[1],sing=False,**k)
 def lion_k(S,t,b):
-    S.begin('sun',t); S.rotor(); ks=[b+k for k in KN]; kw=S.cam((-.02,2.0,1.06),ln(t,b+15.5,b+20,2.75,2.4),fwd=3.,side=-.1); sh=pulse(t,ks,.05,.4); lion_hid(S,t,sh); leaves(S,t,sh); f=seq((b,lambda t: dict(armR=lerp((90,48,.62),(88,72,1.04),pulse(t,ks,.20,.30)),armL=(34,14,.85),head=(-.28,-.06,.05),hip=(0,0,-.015*down(t)))),(b+18.45,lambda t: dict(think(t),head=(-.16,-.04,.08)))); pip(S,f,x=-.52,y=1.75,yaw=tocam(t,b,1.15),look='cam' if t>b+18.6 else (.7,2.1,1.2),face=SMI); knockw(S,b,(-1.45,1.9,1.36),.23,dx=.10,dz=.30,sgn=-1); [S.burst(k,(.4,1.8,1.4),5,'petal',int(k),.4,2.,['ffc928','ffb300'],.07) for k in ks]; S.butterflies(3,14); return kw
+    S.begin('sun',t); S.rotor(); ks=[b+k for k in KN]; kw=S.cam((-.02,2.0,1.06),ln(t,b+15.5,b+20,2.75,2.4),fwd=3.,side=-.1); sh=pulse(t,ks,.05,.4); lion_hid(S,t,sh); leaves(S,t,sh); f=seq((b,lambda t: dict(armR=lerp((90,48,.62),(88,72,1.04),pulse(t,ks,.20,.30)),armL=(34,14,.85),head=(-.28,-.06,.05),hip=(0,0,-.015*down(t)))),(b+18.45,lambda t: dict(think(t),head=(-.16,-.04,.08)))); pip(S,f,x=-.52,y=1.75,yaw=tocam(t,b,1.15),look='cam' if t>b+18.6 else (.7,2.1,1.2),face=SMI); knockw(S,b,(-1.19,1.2,1.43),.20,dx=.0,dz=.245,sgn=-1); [S.burst(k,(.4,1.8,1.4),5,'petal',int(k),.4,2.,['ffc928','ffb300'],.07) for k in ks]; S.butterflies(3,14); return kw
 def lion_a(S,t,b):
     S.begin('sun',t); S.rotor(); kw=S.cam((-.10,1.9,1.12)+S.shake(b+23.4,.02,1.2),ln(t,b+20,b+25.5,3.0,2.5),fwd=2.8,side=ln(t,b+20,b+25.5,.2,-.1)); sh=max(sm(b+21,b+21.1,t)*(1-sm(b+21.7,b+22.,t)),sm(b+23.4,b+23.5,t)*(1-sm(b+25,b+25.3,t))); lion_hid(S,t,sh); leaves(S,t,sh); f=seq((b,lambda t: listen(t)),(b+21.9,shrug),(b+23.5,lambda t: dict(head=(0,0,0),armL=(30,10,.8),armR=(30,10,.8),hip=(.008*sin(t*60),0,0),face=dict(browh=1.45,lidu=1.2,pup=.7,open=.0,smile=.1)),.15),(b+24.4,lambda t: dict(head=(.95*sm(b+24.4,b+25.2,t),0,0),armL=(40,30,.7),armR=(40,30,.7),hip=(.008*sin(t*60),0,0),face=dict(browh=1.45,lidu=1.2,pup=.7,smile=.1)),.2)); pip(S,f,x=-.95,y=1.40,yaw=.25,look=(.7,2.,1.3) if (t<b+21.9 or t>b+24.4) else 'cam',face=dict(browh=.9)); S.burst(b+23.4,(.75,1.8,1.5),10,'petal',70,.5,2.4,['ffc928','ffb300'],.07); S.butterflies(2,14); return kw
 def windy(S,t,t0,t1,p,seed=0,n=40):
@@ -260,20 +260,22 @@ def say_(S,b,a,k,p,h=.30,L=1.15,i=0,mw=1.45): S.word(SND[a]+'!',p,h*BIG[a]**.5,b
 def mooA(S,t,b,a):
     "close to the animal: with a moo moo here. Pip leans in from the side"
     env(S,t,b,a); cx,cy=CEN[a]; g=BIG[a]; ax=cx+.10*g; hz=1.10*g+ZZ.get(a,0); kw=S.cam((cx+.02,cy,hz*.93),ln(t,b+35,b+39.5,2.0,1.78)*g**.85,fwd=2.7,side=ln(t,b+35,b+39.5,-.2,.2)); dancer(S,b,a,t,ax,cy,z=ZZ.get(a,0),yaw=-.12,face=JOY)
-    vz=.46*g if S.vert else 0.; say_(S,b,a,36,(ax-.94*g,cy-.45,hz+.20*g+vz),.28,i=0,mw=1.05); say_(S,b,a,37,(ax+.92*g,cy-.45,hz+.12*g+vz),.28,i=1,mw=1.05); u=back((t-b-37.7)/.6,1.6) if t>b+37.7 else 0.
+    vz=.46*g if S.vert else 0.; say_(S,b,a,36,(ax-.94*g,cy-.45,hz+.20*g+vz),.28,i=0,mw=1.05); w_=a=='elephant' and not S.vert; say_(S,b,a,37,(ax+(.855 if w_ else .92)*g,cy-.45,hz+.12*g+vz),.28,i=1,mw=.92 if w_ else 1.05); u=back((t-b-37.7)/.6,1.6) if t>b+37.7 else 0.
     if u>.01: pip(S,lambda t: dict(roll=.30,head=(.25,0,-.10),armR=(100,40,1.),armL=(30,20,.8)),x=cx-1.95*g+.95*u*g**.6,y=cy-.35,z=0,face=dict(JOY,browh=1.1))
     return kw
+MB=dict(cow=(.74,1.68),pig=(.45,1.64),sheep=(.66,1.64),cat=(.50,1.64),lion=(.80,1.72),elephant=(1.32,1.90),frog=(-1.55,1.30)); MB2=dict(frog=(1.64,1.42))       # where the sound words stand, clear of the heads
 def mooB(S,t,b,a):
     "and a moo moo there: Pip copies the animal's move"
-    env(S,t,b,a); cx,cy=CEN[a]; g=BIG[a]; hz=1.05*g; kw=S.cam((cx,cy,1.0*g**.7),ln(t,b+39.5,b+43.5,2.70,2.42)*g**.6,fwd=2.6,side=ln(t,b+39.5,b+43.5,.35,-.05)); d=.62+.28*(g-1)*1.6; dancer(S,b,a,t,cx-d,cy+.1,z=ZZ.get(a,0),yaw=.14,face=JOY); pip(S,SIG[a]([b+40,b+41]),x=cx+d+.05,y=cy-.15,z=0 if a!='pig' else -.05,yaw=-.14,face=JOY); vz=.30*g if S.vert else 0.; say_(S,b,a,40,(cx-.05,cy+.5,1.36*g**.8+vz),.30,i=2); say_(S,b,a,41,(cx+.20,cy+.45,1.74*g**.7+vz),.30,i=3); return kw
-def inout(t,a,b,u=.30,v=.35): return back((t-a)/u,1.5)*(1-sm(b,b+v,t)) if t>a else 0.
+    env(S,t,b,a); cx,cy=CEN[a]; g=BIG[a]; hz=1.05*g; kw=S.cam((cx,cy,1.0*g**.7),ln(t,b+39.5,b+43.5,2.70,2.42)*g**.6,fwd=2.6,side=ln(t,b+39.5,b+43.5,.35,-.05)); d=.62+.28*(g-1)*1.6; dancer(S,b,a,t,cx-d,cy+.1,z=ZZ.get(a,0),yaw=.14,face=JOY); pip(S,SIG[a]([b+40,b+41]),x=cx+d+.05,y=cy-.15,z=0 if a!='pig' else -.05,yaw=-.14,face=JOY); V=S.vert; up=.26 if a=='elephant' else 0; x1,z1=(-.05,1.36*g**.8+.30*g+up) if V else MB[a]; x2,z2=(.20,1.74*g**.7+.30*g+up*.75) if V else MB2.get(a,(.20+.35*(g-1),1.74*g**.7+.04)); mw=1. if a=='frog' and not V else 1.45
+    say_(S,b,a,40,(cx+x1,cy+.5,z1),.30,i=2,mw=mw); say_(S,b,a,41,(cx+x2,cy+.45,z2),.30,i=3,mw=mw); return kw
+def inout(t,a,b,u=.80,v=.45): return popin((t-a)/u)*(1-sm(b,b+v,t)) if t>a else 0.
 def mooC(S,t,b,a):
     "here a moo, there a moo: it turns up on one side and then on the other"
-    env(S,t,b,a); cx,cy=CEN[a]; g=BIG[a]; W=2.35*g**.45; kw=S.cam((cx,cy,.98*g**.45),W,fwd=2.6); L=inout(t,b+44.65,b+45.85); R=inout(t,b+46.65,b+47.75); f=SIG[a]([b+45,b+47]); ed=W*16/18; say_(S,b,a,45,(cx-1.05*g**.4,cy+.35,1.55*g**.55),.30,i=4); say_(S,b,a,47,(cx+1.05*g**.4,cy+.35,1.55*g**.55),.30,i=5)
+    env(S,t,b,a); cx,cy=CEN[a]; g=BIG[a]; W=2.35*g**.45; kw=S.cam((cx,cy,.98*g**.45),W,fwd=2.6); L=inout(t,b+44.38,b+45.80); R=inout(t,b+46.38,b+47.70); f=SIG[a]([b+45,b+47]); ed=W*16/18; [say_(S,b,a,k_,(cx+x_,cy+.35,1.55*g**.55+(.02 if a=='elephant' else .13)),.30,i=i_) for k_,x_,i_ in((45,-.08,4),(47,.08,5))]          # above Pip, where no head hides it
     hd=kf(t,(b+44.5,0.),(b+45.,-.75),(b+46.4,-.75),(b+46.95,.75),(b+48,.75)); sp=0.
     pv=lambda t: dict(head=(hd,-.03+.05*down(t),.05*sin(pi*t)),armL=(60 if hd<0 else 34,20,.8),armR=(60 if hd>0 else 34,20,.8),hip=(.04*sin(pi*t),0,-.02*down(t)),spine=(0,0,hd*.3),face=dict(browh=1.15 if abs(hd)>.6 and (t%2)<1.3 else .8,browt=.30*abs(hd),lidu=1.12))
-    pl=lambda t: blown(t) if b+44.95<t<b+45.7 else mirror(blown(t)) if b+46.95<t<b+47.7 else pv(t)
-    pip(S,(lambda t: mirror(blown(t)) if b+45<t<b+45.7 else blown(t) if b+47<t<b+47.7 else pv(t)) if a=='lion' else pv,x=cx,y=cy-.35,look=(cx+3*hd,cy-1.2,1.0) if abs(hd)>.3 else 'cam',face=JOY)
+    gust=lambda t,k: sm(k-.06,k+.22,t)*(1-sm(k+.55,k+1.0,t))
+    pip(S,lay(lay(pv,mir(blown),lambda t: gust(t,b+45)),blown,lambda t: gust(t,b+47)) if a=='lion' else pv,x=cx,y=cy-.35,look=(cx+3*hd,cy-1.2,1.0) if abs(hd)>.3 else 'cam',face=JOY)
     for u,sd in((L,-1),(R,1)):
         if u<.01: continue
         if a=='pig': ani(S,a,f,x=cx+sd*1.15,y=cy+.15,z=-1.5+1.43*u,yaw=-.15*sd,face=JOY); splash(S,b+(44.65 if sd<0 else 46.65),(cx+sd*1.15,cy,.03),34,.9,60+sd)
@@ -284,15 +286,16 @@ def mooC(S,t,b,a):
         else: ani(S,a,f,x=cx+sd*(2.75-1.62*u),y=cy+.1,yaw=-.22*sd,roll=.20*sd*(1 if u>.5 else .5),face=JOY)
     return kw
 EV=dict(cow=((-2.35,2.9),(2.35,2.9),(1.30,1.3),(-1.35,1.25),(.0,4.3)),pig=((-1.35,.55),(1.35,.60),(-.75,1.75),(.85,1.80),(2.45,1.35)),sheep=((-2.25,2.6),(2.25,2.55),(1.25,1.0),(-1.30,1.0),(.15,3.5),(4.6,5.6)),frog=((-1.35,.35),(1.35,.40),(-2.35,1.0),(2.4,1.0),(.0,1.35)),cat=((-1.35,1.0),(1.35,1.0),(-2.4,1.9),(2.55,1.9),(.95,3.4,1.18)),lion=((-1.35,1.0),(1.35,1.0),(-2.25,2.3,.32),(2.45,2.3,.32),(.75,2.3,.25)),elephant=((-2.35,3.6),(2.35,3.6),(-1.55,1.4),(1.75,1.35)))
+MD=dict(cow=((-1.12,1.75,2.13),(1.12,1.75,2.13)),cat=((-1.18,3.35,1.80),(-.90,3.35,2.32)),elephant=((-.04,2.3,2.13),(.04,2.3,2.65)))       # in the yard: in front of the open doors, and between the big heads
 def mooD(S,t,b,a):
     "everywhere a moo moo: suddenly there are lots of them"
     env(S,t,b,a); cx,cy=CEN[a]; g=BIG[a]; kw=S.cam((cx,cy,1.18*g**.4),ln(t,b+48,b+52,3.7,3.35)*g**.42,fwd=ln(t,b+48,b+52,1.4,2.),side=ln(t,b+48,b+52,-.2,.2)); f=SIG[a]([b+50,b+51]); E=EV[a]
     for i,q in enumerate(E):
-        t0=b+47.95+i*(.42 if len(E)<6 else .34); u=(t-t0)/.5
+        t0=b+47.90+i*(.42 if len(E)<6 else .34); u=(t-t0)/.66
         if u<=0: continue
-        z=q[2] if len(q)>2 else ZZ.get(a,0); zz=z-1.75*g*(1-back(u,1.7)); ani(S,a,dl(f,.02*i),x=cx+q[0],y=cy-CEN[a][1]+q[1],z=zz,yaw=-.13*q[0],face=JOY,scale=1. if i<4 else .96); S.burst(t0+.05,(cx+q[0],q[1]-.25,z+.12),7,'mud' if a=='pig' else 'drop' if a=='frog' else 'star',90+i,.7,1.2,['5d3519','7a4a26'] if a=='pig' else ['cdf2f5','8fdbe6'] if a=='frog' else None,.07)
+        z=q[2] if len(q)>2 else ZZ.get(a,0); zz=z-1.75*g*(1-popin(u)); ani(S,a,dl(f,.02*i),x=cx+q[0],y=cy-CEN[a][1]+q[1],z=zz,yaw=-.13*q[0],face=JOY,scale=1. if i<4 else .96); S.burst(t0+.05,(cx+q[0],q[1]-.25,z+.12),7,'mud' if a=='pig' else 'drop' if a=='frog' else 'star',90+i,.7,1.2,['5d3519','7a4a26'] if a=='pig' else ['cdf2f5','8fdbe6'] if a=='frog' else None,.07)
     pv=lambda t: dict(head=(.70*snap(sin(pi*(t-b-48)*.95)),-.02,.05*sin(pi*t)),armL=(80,20,.9),armR=(80,20,.9),spine=(0,0,.25*snap(sin(pi*(t-b-48)*.95))),face=dict(browh=1.35)); pip(S,seq((b,pv),(b+49.7,SIG[a]([b+50,b+51])) if a!='lion' else (b+49.8,lambda t: dict(armL=(120,40,.62),armR=(120,40,.62),head=(0,.05,.05*sin(t*40)),hip=(0,0,-.05),face=dict(happy=1.,open=.3)))),x=cx-.02,y=cy-.55 if a!='elephant' else cy-.9,face=JOY)
-    for i,k in enumerate((50,51)): S.word(SND[a]+'!',(cx+(-1.22,1.22)[i]*g**.4,cy+1.9*g**.3,1.92*g**.62),.44,b+k-.04,b+52.2,stag=.03,maxw=2.0*g**.4,k0=i*3+AN.index(a),cols=[COL[(i*3+AN.index(a))%6]],arc=.25)
+    for i,k in enumerate((50,51)): S.word(SND[a]+'!',MD[a][i] if a in MD and not S.vert else (cx+(-1.22,1.22)[i]*g**.4*(.12 if S.vert else 1),cy+1.9*g**.3,1.92*g**.62+(.54*i*g**.6 if S.vert else .30 if a=='lion' else 0)),.37 if a=='elephant' and not S.vert else .44,b+k-.04,b+52.2,stag=.03,maxw=2.0*g**.4,k0=i*3+AN.index(a),cols=[COL[(i*3+AN.index(a))%6]],arc=.25)
     if a=='elephant' and t>b+51.3:
         for i in range(90):
             v=(t-b-51.3)*Q*1.5-rnd('w',i)*.32
@@ -315,23 +318,23 @@ def fE(S,t):
     for sd in(-1,1): S.burst(F+22+(.1 if sd>0 else 0),(sd*3.4,.6,.6),60,'conf',70+sd,2.1,3.4,size=.11,up=1.5)
     return kw
 def fF(S,t): eve(S,t); kw=S.cam((.0,1.0,1.30),ln(t,F+26,F+31,3.7,3.3),fwd=2.1,side=ln(t,F+26,F+31,.4,-.35),roll=.03*sin(pi*t)); party(S,twist); return kw
-def star(S,t,b0,who,ks,x,y,H,f_others,snd,side=0.,others=None,z=1.05):
+def star(S,t,b0,who,ks,x,y,H,f_others,snd,side=0.,others=None,z=1.05,zw=.84):
     "one of them in front, the others behind"
-    eve(S,t); g=BIG[who]; kw=S.cam((x,y,z*g),H*g**.8,fwd=2.7,side=side); ani(S,who,SIG[who](ks),x=x,y=y,face=JOY); [S.word(snd+'!',(x+(-1 if i%2==0 else 1)*.94*g,y-.45,(1.24+.08*(i%2))*g),.28*g**.5,k-.04,k+.85,stag=.03,maxw=1.08*g,cols=[COL[(i*2+AN.index(who))%6]],arc=.25) for i,k in enumerate(ks)]; party(S,f_others,others,dy=1.2); return kw
-def fG(S,t): return star(S,t,F+31,'cow',[F+32,F+33],0,-.3,2.0,clap,'MOO',ln(t,F+31,F+35.5,-.2,.2),('lion','pig','sheep','cat','elephant'))
+    eve(S,t); g=BIG[who]; kw=S.cam((x,y,z*g),H*g**.8,fwd=2.7,side=side); ani(S,who,SIG[who](ks),x=x,y=y,face=JOY); [S.word(snd+'!',(x+(-1 if i%2==0 else 1)*.94*g,y-.45,(zw+(.08 if zw>1 else -.07)*(i%2))*g),.28*g**.5,k-.04,k+.85,stag=.03,maxw=1.08*g,cols=[COL[(i*2+AN.index(who))%6]],arc=.25) for i,k in enumerate(ks)]; party(S,f_others,others,dy=1.2); return kw
+def fG(S,t): return star(S,t,F+31,'cow',[F+32,F+33],0,-.3,2.0,clap,'MOO',ln(t,F+31,F+35.5,-.2,.2),('lion','pig','sheep','cat','elephant'),zw=1.24)
 def fH(S,t): return star(S,t,F+35.5,'pig',[F+36,F+37],0,-.3,1.9,clap,'OINK',ln(t,F+35.5,F+40,.2,-.2),('lion','cow','sheep','cat','elephant'))
 def fI(S,t): return star(S,t,F+40,'sheep',[F+41],-.1,-.3,1.95,clap,'BAA',.1,('lion','cow','cat','elephant'))
 def fJ(S,t): return star(S,t,F+42,'frog',[F+43],.1,-.3,1.95,clap,'RIBBIT',-.1,('lion','cow','pig','elephant'),1.0)
 def fK(S,t):
     eve(S,t); kw=S.cam((0,.6,1.10),ln(t,F+44,F+47.7,3.3,2.9),fwd=2.); f=SIG['cat']([F+46,F+47])
     for i,(x,y) in enumerate(((0,-.4),(-1.25,.3),(1.25,.3),(-2.3,1.2),(2.3,1.2))):
-        u=(t-F-43.95-i*.38)/.5
-        if u>0: ani(S,'cat',dl(f,.02*i),x=x,y=y,z=-1.7*(1-back(u,1.7)),yaw=-.1*x,face=JOY); S.burst(F+44+i*.38,(x,y-.2,.1),7,'star',60+i,.7,1.2)
+        u=(t-F-43.90-i*.38)/.66
+        if u>0: ani(S,'cat',dl(f,.02*i),x=x,y=y,z=-1.7*(1-popin(u)),yaw=-.1*x,face=JOY); S.burst(F+44+i*.38,(x,y-.2,.1),7,'star',60+i,.7,1.2)
     [S.word('MEOW!',(x,1.9,1.95),.40,F+k-.04,F+k+1.2,stag=.03,maxw=2.0,cols=[COL[c]],arc=.25) for k,x,c in((46,-1.05,4),(47,1.05,1))]; return kw
 def fL(S,t):
-    k=F+48; eve(S,t); sk=.05*sm(k-.05,k+.05,t)*(1-sm(k+1.2,k+1.6,t)); g=1.06; kw=S.cam(V3(.15+sk*sin(t*47),-.2,1.10*g+sk*sin(t*59)),kf(t,(k-.3,2.3),(k+.15,1.62),(k+2,1.75)),fwd=2.7); ani(S,'lion',lay(lambda t: growl(.2),lambda t: dict(growl(1.),face=dict(open=1.15,smile=.6,browh=.3,browt=-.35,wide=1.12)),sm(k-.12,k+.05,t)*(1-sm(k+1.3,k+1.8,t))),x=.15,y=-.3); S.word('ROAR!',(.15,.6,2.00),.44,k-.04,k+1.7,stag=.03,maxw=2.5,k0=1,arc=.35); windy(S,t,k,k+1.5,(-.1,-.9,1.25),75,50); party(S,blown if k<t<k+1.5 else idle,('cow','pig','sheep','cat'),dy=1.4); return kw
+    k=F+48; eve(S,t); sk=.05*sm(k-.05,k+.05,t)*(1-sm(k+1.2,k+1.6,t)); g=1.06; kw=S.cam(V3(.15+sk*sin(t*47),-.2,1.10*g+sk*sin(t*59)),kf(t,(k-.3,2.3),(k+.15,1.62),(k+2,1.75)),fwd=2.7); ani(S,'lion',lay(lambda t: growl(.2),lambda t: dict(growl(1.),face=dict(open=1.15,smile=.6,browh=.3,browt=-.35,wide=1.12)),sm(k-.12,k+.05,t)*(1-sm(k+1.3,k+1.8,t))),x=.15,y=-.3); S.word('ROAR!',(.15,-1.05,.425),.275,k-.04,k+1.7,stag=.03,maxw=1.9,k0=1,arc=.25); windy(S,t,k,k+1.5,(-.1,-.9,1.25),75,50); party(S,lay(idle,blown,lambda t: sm(k-.06,k+.24,t)*(1-sm(k+1.35,k+1.85,t))),('cow','pig','sheep','cat'),dy=1.4); return kw
 def fM(S,t):
-    k=F+50; eve(S,t); g=1.42; kw=S.cam((0,.4,1.55),kf(t,(k-.3,3.5),(k+.15,2.7),(k+2,2.85)),fwd=2.4); a,p=ani(S,'elephant',SIG['elephant']([k+.1,k+.8]),x=.1,y=.3,face=dict(JOY)); S.word('TOOT!',(-1.25,.6,2.02),.42,k-.04,k+1.7,stag=.03,maxw=2.1,k0=3,arc=.35); tip=(a.BW[a.ix['trunk5']]@np.array([*a.B[a.ix['trunk5']]['e'],1.]))[:3]; [S.pt(tip+V3((.2+1.5*u)*cos(1.2+.35*i),-.3*u,(.3+1.2*u)*sin(1.2+.35*i)),.11+.10*u,3 if i%2 else 11,srgb(COL[i%6]),(1-u)*1.2*sm(k,k+.2,t),.3*sin(t*6+i)) for i in range(6) for u in [((t-k)*.9+i/6)%1.]]; party(S,idle,('cow','lion','sheep','cat'),dy=1.6); return kw
+    k=F+50; eve(S,t); g=1.42; kw=S.cam((0,.4,1.55),kf(t,(k-.3,3.5),(k+.15,2.7),(k+2,2.85)),fwd=2.4); a,p=ani(S,'elephant',SIG['elephant']([k+.1,k+.8]),x=.1,y=.3,face=dict(JOY)); S.word('TOOT!',(-1.37,-.45,2.02),.36,k-.04,k+1.7,stag=.03,maxw=1.5,k0=3,arc=.35); tip=(a.BW[a.ix['trunk5']]@np.array([*a.B[a.ix['trunk5']]['e'],1.]))[:3]; [S.pt(tip+V3((.2+1.5*u)*cos(1.2+.35*i),-.3*u,(.3+1.2*u)*sin(1.2+.35*i)),.11+.10*u,3 if i%2 else 11,srgb(COL[i%6]),(1-u)*1.2*sm(k,k+.2,t),.3*sin(t*6+i)) for i in range(6) for u in [((t-k)*.9+i/6)%1.]]; party(S,idle,('cow','lion','sheep','cat'),dy=1.6); return kw
 def kick(t):
     k=int(math.floor(t))%2; p=t%1; h=hop(cl((p-.05)/.9)); s=1 if k else -1; d=down(t); r=dict(hip=(-.03*s*h,0,-.03*d),hiprot=(-.05*h,0,0),spine=(-.04*h,0,0),head=(0,-.03,.07*s*h),armL=(96,-4,1.0),armR=(96,-4,1.0),sq=1-.03*d); r['footR' if s>0 else 'footL']=(0,-.30*h,.26*h,-1.0*h); return r
 def fN(S,t):
@@ -340,12 +343,12 @@ def fO(S,t): eve(S,t); kw=S.cam((0,1.1,1.78),ln(t,F+60,F+64,5.1,4.7),fwd=.9,side
 def fP(S,t):
     eve(S,t); S.rain(F+63.6,F+69,260,'conf',((-4.6,4.6),(-1.4,3.6),(0,5.0)),1.1,9,.10); kw=S.cam((0,1.1,kf(t,(F+64,1.60),(F+71,1.85))),kf(t,(F+64,4.0),(F+71,5.0)),fwd=kf(t,(F+64,1.8),(F+71,.5))); sc=1+.10*sin(pi*t)*(1-sm(F+70,F+71,t)); S.word('EIEI',(-1.0,4.4,2.86),.84,F,None,gap=.10,arc=.10); S.word('O',(1.72,4.4,2.62),1.42*sc,F+63.9,None,k0=4,bob=1.5)
     for i in range(12): u=max(0.,(t-F-64-.25*i)*Q); S.prop(f'balloon{i%6}',T((-4.2+8.4*rnd('bx',i),2.2+2.2*rnd('by',i),-.6+1.15*u+.05*sin(t+i)))@M3(np.eye(3)*1.15)) if u>0 and u<5 else None
-    [S.burst(F+64+x,(sx,1.6,.5),50,'conf',80+i,2.1,4.,size=.11,up=1.5) for i,(x,sx) in enumerate(((0,-3.3),(.1,3.3),(3.5,3.2),(4.6,-3.2)))]; hold=lambda t: dict(armL=(140+4*sin(tau*t),8,1.12),armR=(140-4*sin(tau*t),8,1.12),head=(0,-.12,0),hip=(0,0,-.012*down(t)),sq=1.02); po=lambda t: dict(armL=(150,6,1.15),armR=(150,6,1.15),head=(0,-.08,0),z=.0,sq=land(t,F+71,.16),face=dict(open=.75,happy=0.,browh=1.2,smile=1.15)); party(S,seq((F,upsway),(F+66,hold),(F+70.3,lambda t: dict(hip=(0,0,-.10),armL=(40,30,.8),armR=(40,30,.8))),(F+70.95,po,.10))); return kw
+    [S.burst(F+64+x,(sx,1.6,.5),50,'conf',80+i,2.1,4.,size=.11,up=1.5) for i,(x,sx) in enumerate(((0,-3.3),(.1,3.3),(3.5,3.2),(4.6,-3.2)))]; hold=lambda t: dict(armL=(140+4*sin(tau*t),8,1.12),armR=(140-4*sin(tau*t),8,1.12),head=(0,-.12,0),hip=(0,0,-.012*down(t)),sq=1.02); po=lambda t: dict(armL=(150,6,1.15),armR=(150,6,1.15),head=(0,-.08,0),z=.0,sq=land(t,F+71,.16),face=dict(open=.75,happy=0.,browh=1.2,smile=1.15)); party(S,seq((F,upsway),(F+66,hold),(F+70.1,lambda t: dict(hip=(0,0,-.10),armL=(40,30,.8),armR=(40,30,.8))),(F+70.70,po,.36))); return kw
 for a,b,f in((0,4,fA),(4,8,fB),(8,15,fC),(15,21.5,fD),(21.5,26,fE),(26,31,fF),(31,35.5,fG),(35.5,39.9,fH),(39.9,42,fI),(42,44,fJ),(44,47.7,fK),(47.7,49.75,fL),(49.75,52,fM),(52,60,fN),(60,63.9,fO),(63.9,72,fP)): shot(F+a,F+b,f)
 # ================================================================ good bye
 def oA(S,t):
     eve(S,t); kw=S.cam((0,-.2,1.0),2.75,fwd=2.6)
-    for n,x,y,k in(('cow',-1.75,.3,0),('cat',1.70,.3,1),('sheep',-.95,-.35,1.5),('frog',.98,-.40,2),('pig',.02,.15,3)): u=(t-O-k+.10)/.42; u>0 and ani(S,n,seq((0,lambda t: dict(armL=(120,10,1.),armR=(120,10,1.),head=(0,-.06,0),face=dict(open=.7,browh=1.2))),(O+k+.7,idle)),x=x,y=y,z=-1.75*(1-back(u,1.7)),yaw=-.1*x,face=JOY)
+    for n,x,y,k in(('cow',-1.75,.3,0),('cat',1.70,.3,1),('sheep',-.95,-.35,1.5),('frog',.98,-.40,2),('pig',.02,.15,3)): u=(t-O-k+.24)/.80; u>0 and ani(S,n,seq((0,lambda t: dict(armL=(120,10,1.),armR=(120,10,1.),head=(0,-.06,0),face=dict(open=.7,browh=1.2))),(O+k+.7,idle)),x=x,y=y,z=-1.75*(1-popin(u)),yaw=-.1*x,face=JOY)
     return kw
 def oB(S,t):
     eve(S,t); ks=[O+5,O+6]; q=pulse(t,ks,.16,.26); u=back((t-O-4.05)/.55,1.4) if t>O+4.05 else 0.; party(S,idle,('cow','lion','sheep','cat','elephant','pig','frog'),dy=2.2); sh=sum((S.shake(k,.012,2.) for k in ks),V3(0,0,0)); kw=S.cam(V3(.04,-2.4,.93)+sh,1.42,fwd=2.4,dof=2.); ap,_=pip(S,seq((0,lambda t: dict(armR=lerp((128,62,.95),(118,84,1.75),q),armL=(30,16,.8),spine=(.10+.06*q,-.08,0),head=(-.12,-.05+.06*q,-.10),face=dict(browh=.95,open=.25 if t<O+6.4 else .0))),(O+6.75,laugh)),x=-.05,y=-2.4,z=-1.6*(1-u),look=S.C if False else 'cam',face=JOY)
